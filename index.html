@@ -45,7 +45,7 @@ nav button{border:0;flex:1;min-width:0;max-width:100px;font-size:12px;padding:6p
 <script>
 const KEY='lifewrapped-v1',M=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const COL=['#c9efd9','#a9ddf3','#b5e8d5','#cdeaf8','#d9f2c4','#bfe6e6'];
-const fresh=()=>({buttons:[{id:'risk',n:'Took a risk',e:'🚀',c:0,w:1}],taps:[],sample:false});
+const fresh=()=>({buttons:[{id:'risk',n:'Took a risk',e:'🚀',c:0,w:1}],taps:[],sample:false,intro:1});
 // Each theme: name, light colours, dark colours (in VARS order), tile colours
 const THEMES={'':['Green and blue',
 ['#eef8f7','#ffffff','#12302f','#557372','#1f8a5f','#a9ddf3','#c9efd9','#d3e8e6'],
@@ -109,12 +109,22 @@ function freshNotice(){
   if(new Date().getMonth()!==(school()?8:0)||!inYear(y).length||S.seenFresh===yearName(y))return '';
   return `<div class="card row" id="fresh" style="align-items:flex-start"><div class="grow"><p class="mute">The counts above started fresh. Last year is all saved.</p><p><button data-act="past">See ${yearName(y)} in Peek</button></p></div><button class="icon" data-act="nofresh" aria-label="Close">✕</button></div>`;
 }
+// Shown to a brand-new user until closed. Data saved before this existed has no "intro" flag.
+function intro(){
+  if(!S.intro)return '';
+  const installed=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+  return `<div class="card" id="intro"><h2 style="margin-top:0">Welcome to Life Wrapped</h2>
+  <p><b>What it is</b><br>A private place to count the things you do, then look back on your year. No account. It stays on this device unless you share a card or save a backup.</p>
+  <p><b>How to use it</b><br>Tap a button when you've done the thing. Make your own under Buttons. Peek any time, and Wrap tells the story. Now and then, save a backup in Settings.</p>
+  ${installed?'':`<p><b>Add it to your Home Screen</b><br>iPhone: in Safari, tap Share (it may be under ⋯), then Add to Home Screen. Do this before you start tapping, because taps made in Safari don't move over.<br>Android: in Chrome, tap ⋮, then Add to Home screen or Install app.</p>`}
+  <p><button class="main" data-act="gotit">Got it</button></p></div>`;
+}
 function home(){
   const mine=inYear(thisYear()),w=S.buttons.filter(b=>b.w),pages=Math.ceil((w.length+1)/6);page=Math.min(page,pages-1);
   return `${wrapNotice()}<div class="widget"><p class="row"><b class="grow">My year so far</b><span>${mine.length+(mine.length===1?' tap':' taps')}</span><button class="icon boxed" data-act="cycle" aria-label="Appearance: ${MODES[S.mode||'']}. Change">${ICON[S.mode||'system']}</button></p><div class="grid" style="min-height:196px;align-content:start">
   ${[...w.map(b=>`<button class="tap" style="background:${colour(b.c)};color:#12302f" data-tap="${b.id}"><b>${b.e}</b>${esc(b.n)}<i>${count(b.id)}</i></button>`),'<button class="tap" data-go="buttons"><b>＋</b>Add a button</button>'].slice(page*6,page*6+6).join('')}</div>
   ${pages>1?`<p class="row" style="margin:8px 0 0"><button data-act="prev" aria-label="Previous page" ${page?'':'disabled style="opacity:.35"'}>‹</button><span class="grow" style="text-align:center;font-size:13px">Page ${page+1} of ${pages}</span><button data-act="nextpage" aria-label="Next page" ${page<pages-1?'':'disabled style="opacity:.35"'}>›</button></p>`:''}
-  <p style="margin:10px 0 0"><button data-act="undo" style="width:100%" ${mine.length?'':'disabled'}>${mine.length?'↩︎ Undo last: '+esc(btn(mine[mine.length-1].b).n):'Nothing to undo'}</button></p></div>${freshNotice()}`;
+  <p style="margin:10px 0 0"><button data-act="undo" style="width:100%" ${mine.length?'':'disabled'}>${mine.length?'↩︎ Undo last: '+esc(btn(mine[mine.length-1].b).n):'Nothing to undo'}</button></p></div>${freshNotice()}${intro()}`;
 }
 function settings(){
   return `<h1>Settings</h1><p class="mute">Tap what you did. It stays on this device.</p>
@@ -272,6 +282,7 @@ document.addEventListener('click',e=>{
   if(d.act==='openwrap'||d.act==='nowrap'){S.seenWrap=yearName(wrapYear());if(d.act==='openwrap'){view='wrap';viewYear=null;slide=0;scrollTo(0,0)}}
   if(d.act==='nofresh')S.seenFresh=yearName(thisYear()-1);
   if(d.act==='past'){view='peek';viewYear=thisYear()-1;scrollTo(0,0)}
+  if(d.act==='gotit')delete S.intro;
   if(d.act==='prev')page--;
   if(d.act==='nextpage')page++;
   if(d.theme!==undefined)S.theme=d.theme;
@@ -287,7 +298,7 @@ document.addEventListener('click',e=>{
   if(d.act==='undo'&&inYear(thisYear()).length){S.taps.splice(S.taps.lastIndexOf(inYear(thisYear()).pop()),1);last=null;hide();feel(false)}
   if(d.act==='sample'){
     if(!S.sample&&(S.taps.length||S.buttons.length>1)&&!confirm("Replace your buttons and taps with the sample data? This can't be undone."))return;
-    viewYear=null;const {theme,quiet,mode,year}=S;sample();Object.assign(S,{theme,quiet,mode,year});sharing=false;last=null;hide()}
+    viewYear=null;const {theme,quiet,mode,year,intro}=S;sample();Object.assign(S,{theme,quiet,mode,year,intro});sharing=false;last=null;hide()}
   if(d.act==='zero'){if(!S.taps.length||!confirm("Clear every tap and note from all years? Your buttons stay. This can't be undone."))return;
     S.taps=[];viewYear=null;S.sample=false;sharing=false;last=null;hide()}
   if(d.act==='reset'){if(!confirm("Reset the app? This deletes your buttons, taps and settings. It can't be undone."))return;
@@ -328,7 +339,7 @@ function readBackup(text){
   if(Object.hasOwn(THEMES,d.theme))out.theme=d.theme;
   if(Object.hasOwn(MODES,d.mode))out.mode=d.mode;
   if(d.year==='school')out.year=d.year;
-  out.quiet=!!d.quiet;out.sample=!!d.sample;return out;
+  delete out.intro;out.quiet=!!d.quiet;out.sample=!!d.sample;return out;
 }
 document.addEventListener('change',async e=>{
   if(e.target.id!=='file')return;
