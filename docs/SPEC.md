@@ -11,11 +11,12 @@ Home Screen web app, not a native widget. One tap on the icon opens the Tap scre
 ## Years
 - Every tap is kept. A year is a filter over tap dates.
 - Settings: a year is January to December, or a school year (September 1 to August 31).
+- Peek and Wrap: a picker for past years, shown once there is one. Past years are view-only.
 - Tap, Peek and totals count the current year. During a new year's first month the Wrap opens on the year just finished.
 
 ## Screens
 - Tap: only the button area, with the appearance icon. Six buttons a page with ‹ › arrows, "Add a button" last, undo back to zero, optional words after a tap.
-- Settings: sound and vibration, themes, refresh, sample year, Reset to zero (taps only) and Reset app (back to new). Save backup and Restore (a text file the user keeps; Restore replaces everything after a confirm).
+- Settings: sound and vibration, themes, refresh, sample data (two years), Reset to zero (taps only) and Reset app (back to new). Save backup and Restore (a text file the user keeps; Restore replaces everything after a confirm).
 - Buttons: one starter (Took a risk), tap-to-add ideas, unlimited custom buttons. Each can be edited, hidden or deleted (deleting removes its taps, after a confirm).
 - Peek: tallies, gone quiet (45 days), latest notes.
 - Wrap: story cards; share any card as a 1080 x 1920 image.

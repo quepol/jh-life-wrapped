@@ -68,7 +68,7 @@ const MODES={'':'System',light:'Light',dark:'Dark'};
 function paint(){const dark=S.mode?S.mode==='dark':darkQuery.matches,c=THEMES[S.theme||''][dark?2:1],r=document.documentElement.style;
   VARS.forEach((v,i)=>r.setProperty('--'+v,c[i]));r.setProperty('--on',dark?c[0]:'#ffffff');r.colorScheme=dark?'dark':'light'}
 const colour=i=>THEMES[S.theme||''][3][i];
-let editing=null,page=0,sharing=false,S=fresh(),view='home',slide=0,last=null,timer;
+let viewYear=null,editing=null,page=0,sharing=false,S=fresh(),view='home',slide=0,last=null,timer;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const btn=id=>S.buttons.find(b=>b.id===id);
@@ -89,7 +89,7 @@ function sample(){
   S.buttons.push({id:'better',n:'Free throws',e:'🏀',c:1,w:1},{id:'else',n:'Made something',e:'🎨',c:2,w:1},{id:'kick',n:'Landed a trick',e:'🛹',c:4,w:1},{id:'text',n:'Texted first',e:'💬',c:3,w:1},{id:'bread',n:'Baked bread',e:'🍞',c:5,w:0});
   const plan={risk:[0,1,1,0,2,1,1,2,6,4,3,2],better:[3,2,4,2,3,1,1,2,4,3,2,2],else:[1,1,2,1,1,3,2,1,1,1,2,1],kick:[0,0,1,2,4,5,7,4,2,1,0,0],text:[0,1,0,1,1,1,0,0,3,2,2,1],bread:[0,1,0,0,0,0,0,0,0,0,0,0]};
   const now=new Date(),y=now.getFullYear();
-  for(const id in plan)plan[id].forEach((n,m)=>{for(let i=0;i<n;i++){const d=new Date(y,m,1+(i*5+m*3)%23,16);if(d<=now)S.taps.push({b:id,t:+d,x:''})}});
+  for(const id in plan)plan[id].forEach((n,m)=>{for(const yy of [y-1,y])for(let i=0;i<(yy<y?Math.ceil(n/2):n);i++){const d=new Date(yy,m,1+(i*5+m*3)%23,16);if(d<=now)S.taps.push({b:id,t:+d,x:''})}});
   const words={risk:'tried out anyway',better:'free throws finally',kick:'first clean kickflip'};
   for(const id in words){const l=S.taps.filter(t=>t.b===id);if(l.length)l[l.length-1].x=words[id]}
   S.taps.sort((a,b)=>a.t-b.t);
@@ -113,7 +113,7 @@ function settings(){
   <div class="card"><b>App</b><p class="mute">Gets the latest version. Your buttons and taps stay.</p><button data-act="refresh">Refresh</button></div>
   <div class="card"><b>Backup</b><p class="mute">A backup is a file with your buttons, taps and notes. Anyone who has it can read them, so keep it somewhere private.</p><p><button data-act="backup">Save backup</button> <button data-act="restore">Restore</button></p></div>
   <div class="card"><b>Testing it?</b><p class="mute">${S.sample?'You are looking at made-up sample data.':'Start tapping, or load a made-up year to see a full peek and wrap.'}</p>
-  <p><button data-act="sample">Load sample year</button></p></div>
+  <p><button data-act="sample">Load sample data</button></p></div>
   <div class="card"><b>Start over</b><p class="mute">Reset to zero clears every tap and note, from all years. Your buttons stay.</p><p><button data-act="zero">Reset to zero</button></p>
   <p class="mute">Reset app deletes your buttons, taps and settings, like new. Neither can be undone.</p><p><button data-act="reset">Reset app</button></p></div>`;
 }
@@ -146,21 +146,27 @@ function buttons(){
   ${fields()}
   <p><button class="main">Create button</button></p></form>`}`;
 }
+const peekYear=()=>viewYear??thisYear(),shownWrap=()=>viewYear??wrapYear();
+// Only shown once there is more than one year to choose from.
+function picker(sel){
+  const now=thisYear(),ys=[...new Set([now,sel,...S.taps.map(t=>yearOf(t.t))])].sort((a,b)=>b-a);
+  return ys.length<2?'':`<p><label class="mute">Showing <select id="yr">${ys.map(y=>`<option value="${y}" ${y===sel?'selected':''}>${yearName(y)}${y===now?' (this year)':''}</option>`).join('')}</select></label></p>`;
+}
 function peek(){
-  const y=thisYear(),mine=inYear(y),t=ranked(mine),max=t.length?t[0][1]:1,recent=mine.slice(-30).reverse().filter(x=>x.x).slice(0,4);
+  const y=peekYear(),past=y!==thisYear(),mine=inYear(y),t=ranked(mine),max=t.length?t[0][1]:1,recent=mine.slice(-30).reverse().filter(x=>x.x).slice(0,4);
   const cut=Date.now()-45*864e5;
-  const quiet=t.filter(([b])=>!mine.some(x=>x.b===b.id&&x.t>cut)).map(x=>x[0].e+' '+esc(x[0].n));
-  return `<h1>Peek</h1><p class="mute">A quick look, any time. The surprises wait for ${school()?'June':'December'}.</p>
-  ${!t.length?'<div class="card">Nothing yet. Your first tap starts the story.</div>':''}
-  ${mine.length&&mine.length<10?`<div class="card">Early signs: you're a <b>${esc(t[0][0].n)}</b> person.</div>`:''}
+  const quiet=past?[]:t.filter(([b])=>!mine.some(x=>x.b===b.id&&x.t>cut)).map(x=>x[0].e+' '+esc(x[0].n));
+  return `<h1>Peek</h1>${picker(y)}<p class="mute">A quick look, any time. The surprises wait for ${school()?'June':'December'}.</p>
+  ${!t.length?'<div class="card">'+(past?'Nothing from that year.':'Nothing yet. Your first tap starts the story.')+'</div>':''}
+  ${!past&&mine.length&&mine.length<10?`<div class="card">Early signs: you're a <b>${esc(t[0][0].n)}</b> person.</div>`:''}
   ${t.length?`<div class="card">${t.map(([b,n])=>`<p>${b.e} ${esc(b.n)} <b>${n}</b></p><div class="bar" style="width:${n/max*100}%"></div>`).join('')}</div>`:''}
   ${quiet.length?`<div class="card"><b>Gone quiet lately</b><p>${quiet.join(', ')}</p><p class="mute">Still care about it? Letting it go is fine too.</p></div>`:''}
   ${recent.length?`<div class="card"><b>In your words</b>${recent.map(x=>`<p>${btn(x.b).e} ${esc(x.x)}</p>`).join('')}</div>`:''}
-  <button class="main" data-go="wrap">Preview your Wrap</button>`;
+  <button class="main" data-go="wrap">${past?'See that Wrap':'Preview your Wrap'}</button>`;
 }
 function slides(){
-  const y=wrapYear(),mine=inYear(y),t=ranked(mine),n=mine.length;
-  if(n<3)return [['Your wrap is warming up',`${n} tap${n===1?'':'s'}`,'Add a few more, or load the sample year in Settings.']];
+  const y=shownWrap(),mine=inYear(y),t=ranked(mine),n=mine.length;
+  if(n<3)return [[y===thisYear()?'Your wrap is warming up':`Your ${yearName(y)}`,`${n} tap${n===1?'':'s'}`,y===thisYear()?'Add a few more, or load the sample data in Settings.':'Not enough from that year for a Wrap.']];
   const m=months(mine),bi=m.indexOf(Math.max(...m)),out=[];
   out.push([`Your ${yearName(y)}${school()?' school year':''}`,'Wrapped','Tap Next when you\'re ready.']);
   out.push(['You showed up',n,`moments across ${m.filter(Boolean).length} month${m.filter(Boolean).length>1?'s':''}.`]);
@@ -174,14 +180,14 @@ function slides(){
   if(once)out.push(['A one-time classic',once[0].e+' '+esc(once[0].n),'You did it once. Iconic.']);
   const said=mine.filter(x=>x.x).slice(-3);
   if(said.length)out.push(['In your words','💬',said.map(x=>'<p>'+esc(x.x)+'</p>').join('')]);
-  out.push(['One to take with you','What next?','Pick one button you want to tap more next year.']);
+  out.push(['One to take with you','What next?','Pick one button you want to tap more.']);
   return out;
 }
 function wrap(){
   const s=slides();slide=Math.min(slide,s.length-1);const [a,b,c]=s[slide];
-  return `${S.sample?'<p class="mute">Sample data, made up for testing.</p>':''}<div class="slide" aria-live="polite"><p>${a}</p><div class="big">${b}</div><div>${c}</div></div>
+  return `${picker(shownWrap())}${S.sample?'<p class="mute">Sample data, made up for testing.</p>':''}<div class="slide" aria-live="polite"><p>${a}</p><div class="big">${b}</div><div>${c}</div></div>
   <p class="row"><button data-act="back" ${slide?'':'disabled'}>Back</button><span class="grow mute" style="text-align:center">${slide+1} of ${s.length}</span><button class="main" data-act="next">${slide<s.length-1?'Next':'Replay'}</button></p>
-  ${inYear(wrapYear()).length<3?'':sharing?`<div class="card" style="text-align:center"><b>Only this card gets shared</b>${s[slide][0]==='In your words'?'<p class="mute">This one shows words you wrote. Check them first.</p>':''}<p><img id="ci" src="${cardImage()}" alt="Your share card as an image" style="width:100%;border-radius:18px"></p><p class="mute">Share it, or press and hold the image to save it.</p><button class="main" data-act="save">Share image</button> <button data-act="cancel">Keep it private</button></div>`:'<p><button data-act="share">Make a share image</button></p>'}`;
+  ${inYear(shownWrap()).length<3?'':sharing?`<div class="card" style="text-align:center"><b>Only this card gets shared</b>${s[slide][0]==='In your words'?'<p class="mute">This one shows words you wrote. Check them first.</p>':''}<p><img id="ci" src="${cardImage()}" alt="Your share card as an image" style="width:100%;border-radius:18px"></p><p class="mute">Share it, or press and hold the image to save it.</p><button class="main" data-act="save">Share image</button> <button data-act="cancel">Keep it private</button></div>`:'<p><button data-act="share">Make a share image</button></p>'}`;
 }
 function plain(h){const d=document.createElement('div');d.innerHTML=h.replace(/<\/p>/g,'\n');return d.textContent.trim()}
 function cardImage(){
@@ -203,7 +209,7 @@ function cardImage(){
   block(a,60,600,p.ink,610,1.3);
   block(b,230,900,p.acc,940,1.2);
   block(c,58,500,p.ink,1290,1.45);
-  block(S.sample?'sample year, made up':yearName(wrapYear())+(school()?' school year':''),42,600,p.ink,1780,1.2);
+  block(S.sample?'sample data, made up':yearName(shownWrap())+(school()?' school year':''),42,600,p.ink,1780,1.2);
   return v.toDataURL('image/png');
 }
 function render(){
@@ -253,20 +259,25 @@ document.addEventListener('click',e=>{
   if(d.act==='quiet'){S.quiet=!S.quiet;feel(true)}
   if(d.go||d.act==='next'||d.act==='back'||d.act==='cancel')sharing=false;
   if(d.act==='share')sharing=true;
+  if(d.year!==undefined||d.go&&d.go!=='peek'&&d.go!=='wrap')viewYear=null;
   if(d.go){view=d.go;slide=0;hide();scrollTo(0,0)}
   if(d.w){const b=btn(d.w);b.w=b.w?0:1}
   if(d.act==='undo'&&inYear(thisYear()).length){S.taps.splice(S.taps.lastIndexOf(inYear(thisYear()).pop()),1);last=null;hide();feel(false)}
   if(d.act==='sample'){
-    if(!S.sample&&(S.taps.length||S.buttons.length>1)&&!confirm("Replace your buttons and taps with the sample year? This can't be undone."))return;
-    const {theme,quiet,mode,year}=S;sample();Object.assign(S,{theme,quiet,mode,year});sharing=false;last=null;hide()}
+    if(!S.sample&&(S.taps.length||S.buttons.length>1)&&!confirm("Replace your buttons and taps with the sample data? This can't be undone."))return;
+    viewYear=null;const {theme,quiet,mode,year}=S;sample();Object.assign(S,{theme,quiet,mode,year});sharing=false;last=null;hide()}
   if(d.act==='zero'){if(!S.taps.length||!confirm("Clear every tap and note from all years? Your buttons stay. This can't be undone."))return;
-    S.taps=[];S.sample=false;sharing=false;last=null;hide()}
+    S.taps=[];viewYear=null;S.sample=false;sharing=false;last=null;hide()}
   if(d.act==='reset'){if(!confirm("Reset the app? This deletes your buttons, taps and settings. It can't be undone."))return;
-    S=fresh();editing=null;page=0;sharing=false;last=null;hide()}
+    S=fresh();viewYear=null;editing=null;page=0;sharing=false;last=null;hide()}
   if(d.act==='next'){const n=slides().length;slide=slide<n-1?slide+1:0}
   if(d.act==='back')slide--;
   save();render();
   if(d.edit)$('edit').scrollIntoView({block:'nearest'});
+});
+document.addEventListener('change',e=>{
+  if(e.target.id!=='yr')return;
+  viewYear=+e.target.value;slide=0;sharing=false;render();
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();
@@ -303,7 +314,7 @@ document.addEventListener('change',async e=>{
   let next;try{next=readBackup(await f.text())}catch(err){alert("That isn't a Life Wrapped backup. Nothing changed.");return}
   const n=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
   if(!confirm(`Restore this backup (${n(next.buttons.length,'button')}, ${n(next.taps.length,'tap')})? It replaces what's on this device now.`))return;
-  S=next;editing=null;page=0;sharing=false;last=null;hide();save();render();
+  S=next;viewYear=null;editing=null;page=0;sharing=false;last=null;hide();save();render();
 });
 function start(d){
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.buttons&&s.taps)S=s}catch(e){}
