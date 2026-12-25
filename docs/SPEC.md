@@ -8,6 +8,10 @@ Home Screen web app, not a native widget. One tap on the icon opens the Tap scre
 - Tap: button id, timestamp, optional words (max 40 characters).
 - Settings: theme, appearance (system, light or dark), sound and vibration on or off.
 
+## Years
+- Every tap is kept. A year is a filter over tap dates.
+- Tap, Peek and totals count the current year. During a new year's first month the Wrap opens on the year just finished.
+
 ## Screens
 - Tap: only the button area, with the appearance icon. Six buttons a page with ‹ › arrows, "Add a button" last, undo back to zero, optional words after a tap.
 - Settings: sound and vibration, themes, refresh, sample year, Reset to zero (taps only) and Reset app (back to new). Save backup and Restore (a text file the user keeps; Restore replaces everything after a confirm).
@@ -23,7 +27,7 @@ Home Screen web app, not a native widget. One tap on the icon opens the Tap scre
 
 ## Next
 1. Test on real phones: install, offline, sound, sharing, data surviving a restart.
-2. December banner; Wrap counts January 1 to today.
+2. December banner.
 3. Warn before sharing a card with custom button names.
 
 ## Later

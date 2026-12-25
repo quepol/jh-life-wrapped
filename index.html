@@ -72,7 +72,13 @@ let editing=null,page=0,sharing=false,S=fresh(),view='home',slide=0,last=null,ti
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const btn=id=>S.buttons.find(b=>b.id===id);
-const count=(id,list=S.taps)=>list.filter(t=>t.b===id).length;
+// Every tap is kept. A "year" is only a filter over tap dates.
+const yearOf=t=>new Date(t).getFullYear();
+const thisYear=()=>yearOf(Date.now());
+const inYear=y=>S.taps.filter(t=>yearOf(t.t)===y);
+// For the first month of a new year, the Wrap still opens on the year just finished.
+const wrapYear=()=>{const y=thisYear();return new Date().getMonth()===0&&inYear(y-1).length?y-1:y};
+const count=(id,list=inYear(thisYear()))=>list.filter(t=>t.b===id).length;
 const $=id=>document.getElementById(id);
 
 function sample(){
@@ -86,14 +92,14 @@ function sample(){
   S.taps.sort((a,b)=>a.t-b.t);
 }
 function months(list){const a=Array(12).fill(0);list.forEach(t=>a[new Date(t.t).getMonth()]++);return a}
-function ranked(){return S.buttons.map(b=>[b,count(b.id)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1])}
+function ranked(list){return S.buttons.map(b=>[b,count(b.id,list)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1])}
 
 function home(){
-  const w=S.buttons.filter(b=>b.w),pages=Math.ceil((w.length+1)/6);page=Math.min(page,pages-1);
-  return `<div class="widget"><p class="row"><b class="grow">My year so far</b><span>${S.taps.length+(S.taps.length===1?' tap':' taps')}</span><button class="icon" data-act="cycle" aria-label="Appearance: ${MODES[S.mode||'']}. Change">${ICON[S.mode||'system']}</button></p><div class="grid" style="min-height:196px;align-content:start">
+  const mine=inYear(thisYear()),w=S.buttons.filter(b=>b.w),pages=Math.ceil((w.length+1)/6);page=Math.min(page,pages-1);
+  return `<div class="widget"><p class="row"><b class="grow">My year so far</b><span>${mine.length+(mine.length===1?' tap':' taps')}</span><button class="icon" data-act="cycle" aria-label="Appearance: ${MODES[S.mode||'']}. Change">${ICON[S.mode||'system']}</button></p><div class="grid" style="min-height:196px;align-content:start">
   ${[...w.map(b=>`<button class="tap" style="background:${colour(b.c)};color:#12302f" data-tap="${b.id}"><b>${b.e}</b>${esc(b.n)}<i>${count(b.id)}</i></button>`),'<button class="tap" data-go="buttons"><b>＋</b>Add a button</button>'].slice(page*6,page*6+6).join('')}</div>
   ${pages>1?`<p class="row" style="margin:8px 0 0"><button data-act="prev" aria-label="Previous page" ${page?'':'disabled style="opacity:.35"'}>‹</button><span class="grow" style="text-align:center;font-size:13px">Page ${page+1} of ${pages}</span><button data-act="nextpage" aria-label="Next page" ${page<pages-1?'':'disabled style="opacity:.35"'}>›</button></p>`:''}
-  <p style="margin:10px 0 0"><button data-act="undo" style="width:100%" ${S.taps.length?'':'disabled'}>${S.taps.length?'↩︎ Undo last: '+esc(btn(S.taps[S.taps.length-1].b).n):'Nothing to undo'}</button></p></div>`;
+  <p style="margin:10px 0 0"><button data-act="undo" style="width:100%" ${mine.length?'':'disabled'}>${mine.length?'↩︎ Undo last: '+esc(btn(mine[mine.length-1].b).n):'Nothing to undo'}</button></p></div>`;
 }
 function settings(){
   return `<h1>Settings</h1><p class="mute">Tap what you did. It stays on this device.</p>
@@ -104,7 +110,7 @@ function settings(){
   <div class="card"><b>Backup</b><p class="mute">A backup is a file with your buttons, taps and notes. Anyone who has it can read them, so keep it somewhere private.</p><p><button data-act="backup">Save backup</button> <button data-act="restore">Restore</button></p></div>
   <div class="card"><b>Testing it?</b><p class="mute">${S.sample?'You are looking at made-up sample data.':'Start tapping, or load a made-up year to see a full peek and wrap.'}</p>
   <p><button data-act="sample">Load sample year</button></p></div>
-  <div class="card"><b>Start over</b><p class="mute">Reset to zero clears every tap and note. Your buttons stay.</p><p><button data-act="zero">Reset to zero</button></p>
+  <div class="card"><b>Start over</b><p class="mute">Reset to zero clears every tap and note, from all years. Your buttons stay.</p><p><button data-act="zero">Reset to zero</button></p>
   <p class="mute">Reset app deletes your buttons, taps and settings, like new. Neither can be undone.</p><p><button data-act="reset">Reset app</button></p></div>`;
 }
 const IDEAS=[['Spoke up','🎤',1],['Tried something new','🌱',2],['Finished it','🏁',3],['Helped someone','🤝',4],['Asked for help','🙋',5],['Kept going','💪',0]];
@@ -125,7 +131,7 @@ function fields(b){
 function row(b){
   if(b.id===editing)return `<form class="card" id="edit">${fields(b)}<p class="row" style="margin-top:12px"><button class="main grow">Save changes</button><button type="button" data-act="noedit">Cancel</button></p></form>`;
   const n=count(b.id),name=esc(b.n);
-  return `<div class="card row"><span style="font-size:24px">${b.e}</span><span class="grow" style="overflow-wrap:anywhere"><b>${name}</b><br><span class="mute">${n} tap${n===1?'':'s'}${b.w?'':' · hidden'}</span></span>
+  return `<div class="card row"><span style="font-size:24px">${b.e}</span><span class="grow" style="overflow-wrap:anywhere"><b>${name}</b><br><span class="mute">${n} tap${n===1?'':'s'} this year${b.w?'':' · hidden'}</span></span>
   <button class="icon" data-edit="${b.id}" aria-label="Edit ${name}">${ICON.edit}</button><button class="icon" data-w="${b.id}" aria-label="${b.w?'Hide':'Show'} ${name}">${b.w?ICON.on:ICON.off}</button><button class="icon" data-del="${b.id}" aria-label="Delete ${name}">${ICON.del}</button></div>`;
 }
 function buttons(){
@@ -137,32 +143,32 @@ function buttons(){
   <p><button class="main">Create button</button></p></form>`}`;
 }
 function peek(){
-  const t=ranked(),max=t.length?t[0][1]:1,recent=S.taps.slice(-30).reverse().filter(x=>x.x).slice(0,4);
+  const y=thisYear(),mine=inYear(y),t=ranked(mine),max=t.length?t[0][1]:1,recent=mine.slice(-30).reverse().filter(x=>x.x).slice(0,4);
   const cut=Date.now()-45*864e5;
-  const quiet=t.filter(([b])=>!S.taps.some(x=>x.b===b.id&&x.t>cut)).map(x=>x[0].e+' '+esc(x[0].n));
+  const quiet=t.filter(([b])=>!mine.some(x=>x.b===b.id&&x.t>cut)).map(x=>x[0].e+' '+esc(x[0].n));
   return `<h1>Peek</h1><p class="mute">A quick look, any time. The surprises wait for December.</p>
   ${!t.length?'<div class="card">Nothing yet. Your first tap starts the story.</div>':''}
-  ${S.taps.length&&S.taps.length<10?`<div class="card">Early signs: you're a <b>${esc(t[0][0].n)}</b> person.</div>`:''}
+  ${mine.length&&mine.length<10?`<div class="card">Early signs: you're a <b>${esc(t[0][0].n)}</b> person.</div>`:''}
   ${t.length?`<div class="card">${t.map(([b,n])=>`<p>${b.e} ${esc(b.n)} <b>${n}</b></p><div class="bar" style="width:${n/max*100}%"></div>`).join('')}</div>`:''}
   ${quiet.length?`<div class="card"><b>Gone quiet lately</b><p>${quiet.join(', ')}</p><p class="mute">Still care about it? Letting it go is fine too.</p></div>`:''}
   ${recent.length?`<div class="card"><b>In your words</b>${recent.map(x=>`<p>${btn(x.b).e} ${esc(x.x)}</p>`).join('')}</div>`:''}
-  <button class="main" data-go="wrap">Preview the December Wrap</button>`;
+  <button class="main" data-go="wrap">Preview your Wrap</button>`;
 }
 function slides(){
-  const t=ranked(),n=S.taps.length;
+  const y=wrapYear(),mine=inYear(y),t=ranked(mine),n=mine.length;
   if(n<3)return [['Your wrap is warming up',`${n} tap${n===1?'':'s'}`,'Add a few more, or load the sample year in Settings.']];
-  const m=months(S.taps),bi=m.indexOf(Math.max(...m)),out=[];
-  out.push(['Your year','Wrapped','Tap Next when you\'re ready.']);
+  const m=months(mine),bi=m.indexOf(Math.max(...m)),out=[];
+  out.push([`Your ${y}`,'Wrapped','Tap Next when you\'re ready.']);
   out.push(['You showed up',n,`moments across ${m.filter(Boolean).length} month${m.filter(Boolean).length>1?'s':''}.`]);
   out.push(['Your top button',t[0][0].e+' '+esc(t[0][0].n),`${t[0][1]} times. That's very you.`]);
   out.push(['Your most chaotic month',M[bi],`${m[bi]} taps. A lot was going on.`]);
-  const r=months(S.taps.filter(x=>x.b==='risk')),ri=r.indexOf(Math.max(...r)),rn=r.reduce((a,b)=>a+b,0);
+  const r=months(mine.filter(x=>x.b==='risk')),ri=r.indexOf(Math.max(...r)),rn=r.reduce((a,b)=>a+b,0);
   if(rn&&btn('risk').n==='Took a risk')out.push(['Brave mode',`${rn} risk${rn>1?'s':''}`,`Your boldest month was ${M[ri]}, with ${r[ri]}.`]);
-  let gap=0;for(let i=1;i<n;i++)gap=Math.max(gap,Math.round((S.taps[i].t-S.taps[i-1].t)/864e5));
+  let gap=0;for(let i=1;i<n;i++)gap=Math.max(gap,Math.round((mine[i].t-mine[i-1].t)/864e5));
   if(gap>6)out.push(['Longest quiet stretch',`${gap} days`,'Even main characters need a break. You came back.']);
   const once=t.filter(x=>x[1]===1)[0];
   if(once)out.push(['A one-time classic',once[0].e+' '+esc(once[0].n),'You did it once. Iconic.']);
-  const said=S.taps.filter(x=>x.x).slice(-3);
+  const said=mine.filter(x=>x.x).slice(-3);
   if(said.length)out.push(['In your words','💬',said.map(x=>'<p>'+esc(x.x)+'</p>').join('')]);
   out.push(['One to take with you','What next?','Pick one button you want to tap more next year.']);
   return out;
@@ -171,7 +177,7 @@ function wrap(){
   const s=slides();slide=Math.min(slide,s.length-1);const [a,b,c]=s[slide];
   return `${S.sample?'<p class="mute">Sample data, made up for testing.</p>':''}<div class="slide" aria-live="polite"><p>${a}</p><div class="big">${b}</div><div>${c}</div></div>
   <p class="row"><button data-act="back" ${slide?'':'disabled'}>Back</button><span class="grow mute" style="text-align:center">${slide+1} of ${s.length}</span><button class="main" data-act="next">${slide<s.length-1?'Next':'Replay'}</button></p>
-  ${S.taps.length<3?'':sharing?`<div class="card" style="text-align:center"><b>Only this card gets shared</b>${s[slide][0]==='In your words'?'<p class="mute">This one shows words you wrote. Check them first.</p>':''}<p><img id="ci" src="${cardImage()}" alt="Your share card as an image" style="width:100%;border-radius:18px"></p><p class="mute">Share it, or press and hold the image to save it.</p><button class="main" data-act="save">Share image</button> <button data-act="cancel">Keep it private</button></div>`:'<p><button data-act="share">Make a share image</button></p>'}`;
+  ${inYear(wrapYear()).length<3?'':sharing?`<div class="card" style="text-align:center"><b>Only this card gets shared</b>${s[slide][0]==='In your words'?'<p class="mute">This one shows words you wrote. Check them first.</p>':''}<p><img id="ci" src="${cardImage()}" alt="Your share card as an image" style="width:100%;border-radius:18px"></p><p class="mute">Share it, or press and hold the image to save it.</p><button class="main" data-act="save">Share image</button> <button data-act="cancel">Keep it private</button></div>`:'<p><button data-act="share">Make a share image</button></p>'}`;
 }
 function plain(h){const d=document.createElement('div');d.innerHTML=h.replace(/<\/p>/g,'\n');return d.textContent.trim()}
 function cardImage(){
@@ -193,7 +199,7 @@ function cardImage(){
   block(a,60,600,p.ink,610,1.3);
   block(b,230,900,p.acc,940,1.2);
   block(c,58,500,p.ink,1290,1.45);
-  block(S.sample?'sample year, made up':String(new Date().getFullYear()),42,600,p.ink,1780,1.2);
+  block(S.sample?'sample year, made up':String(wrapYear()),42,600,p.ink,1780,1.2);
   return v.toDataURL('image/png');
 }
 function render(){
@@ -231,8 +237,8 @@ document.addEventListener('click',e=>{
   if(d.idea!==undefined){const [n,e2,c]=IDEAS[d.idea];S.buttons.push({id:'i'+d.idea+'-'+Date.now(),n,e:e2,c,w:1})}
   if(d.edit)editing=d.edit;
   if(d.act==='noedit'||d.go)editing=null;
-  if(d.del){const b=btn(d.del),n=count(b.id);
-    if(!confirm(`Delete "${b.n}"${n?` and its ${n} tap${n===1?'':'s'}`:''}? This can't be undone.${n?' To keep the taps, hide it instead.':''}`))return;
+  if(d.del){const b=btn(d.del),n=count(b.id,S.taps);
+    if(!confirm(`Delete "${b.n}"${n?` and its ${n} tap${n===1?'':'s'} from all years`:''}? This can't be undone.${n?' To keep the taps, hide it instead.':''}`))return;
     S.buttons=S.buttons.filter(x=>x!==b);S.taps=S.taps.filter(t=>t.b!==b.id);editing=null;last=null;hide()}
   if(d.act==='prev')page--;
   if(d.act==='nextpage')page++;
@@ -244,11 +250,11 @@ document.addEventListener('click',e=>{
   if(d.act==='share')sharing=true;
   if(d.go){view=d.go;slide=0;hide();scrollTo(0,0)}
   if(d.w){const b=btn(d.w);b.w=b.w?0:1}
-  if(d.act==='undo'&&S.taps.length){S.taps.pop();last=null;hide();feel(false)}
+  if(d.act==='undo'&&inYear(thisYear()).length){S.taps.splice(S.taps.lastIndexOf(inYear(thisYear()).pop()),1);last=null;hide();feel(false)}
   if(d.act==='sample'){
     if(!S.sample&&(S.taps.length||S.buttons.length>1)&&!confirm("Replace your buttons and taps with the sample year? This can't be undone."))return;
     const {theme,quiet,mode}=S;sample();Object.assign(S,{theme,quiet,mode});sharing=false;last=null;hide()}
-  if(d.act==='zero'){if(!S.taps.length||!confirm("Clear every tap and note? Your buttons stay. This can't be undone."))return;
+  if(d.act==='zero'){if(!S.taps.length||!confirm("Clear every tap and note from all years? Your buttons stay. This can't be undone."))return;
     S.taps=[];S.sample=false;sharing=false;last=null;hide()}
   if(d.act==='reset'){if(!confirm("Reset the app? This deletes your buttons, taps and settings. It can't be undone."))return;
     S=fresh();editing=null;page=0;sharing=false;last=null;hide()}
@@ -267,6 +273,7 @@ document.addEventListener('submit',e=>{
     save();view='home';render()}
 });
 darkQuery.addEventListener('change',paint);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='home')render()});
 function saveBackup(){
   const day=new Date().toLocaleDateString('en-CA'),f=new File([JSON.stringify({app:'lifewrapped',v:1,data:S})],`life-wrapped-backup-${day}.txt`,{type:'text/plain'});
   const download=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000)};
@@ -294,7 +301,7 @@ document.addEventListener('change',async e=>{
 });
 function start(d){
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.buttons&&s.taps)S=s}catch(e){}
-  S.buttons=S.buttons.filter(b=>!['Got better','Did something else'].includes(b.n)||count(b.id));
+  S.buttons=S.buttons.filter(b=>!['Got better','Did something else'].includes(b.n)||count(b.id,S.taps));
   if(d&&d.S){S=d.S;view=d.view;slide=d.slide}
   render();
 }
