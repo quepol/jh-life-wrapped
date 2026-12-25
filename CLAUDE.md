@@ -9,7 +9,7 @@ Read `docs/PRODUCT_BRIEF.md` and `docs/SPEC.md` first. `index.html` is the worki
 
 ## Hard rules
 - Users include children under 13. No accounts, analytics, ads, tracking, external scripts, fonts or network calls beyond loading the app's own files.
-- Nothing leaves the device unless the user shares a card.
+- Nothing leaves the device unless the user shares a card or saves a backup.
 - No streaks, red numbers or guilt copy. Canadian spelling.
 - No third-party characters, logos, brand names or lookalike art.
 - The repository is public: never commit anyone's name, notes or data.
