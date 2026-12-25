@@ -68,7 +68,7 @@ const MODES={'':'System',light:'Light',dark:'Dark'};
 function paint(){const dark=S.mode?S.mode==='dark':darkQuery.matches,c=THEMES[S.theme||''][dark?2:1],r=document.documentElement.style;
   VARS.forEach((v,i)=>r.setProperty('--'+v,c[i]));r.setProperty('--on',dark?c[0]:'#ffffff');r.colorScheme=dark?'dark':'light'}
 const colour=i=>THEMES[S.theme||''][3][i];
-let viewYear=null,editing=null,page=0,sharing=false,S=fresh(),view='home',slide=0,last=null,timer;
+let deleting=null,viewYear=null,editing=null,page=0,sharing=false,S=fresh(),view='home',slide=0,last=null,timer;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const btn=id=>S.buttons.find(b=>b.id===id);
@@ -157,6 +157,8 @@ function fields(b){
 function row(b){
   if(b.id===editing)return `<form class="card" id="edit">${fields(b)}<p class="row" style="margin-top:12px"><button class="main grow">Save changes</button><button type="button" data-act="noedit">Cancel</button></p></form>`;
   const n=count(b.id),name=esc(b.n);
+  if(b.id===deleting){const all=count(b.id,S.taps);
+    return `<div class="card"><p><b>Delete ${b.e} ${name}?</b></p><p class="mute">${all?`This also deletes its ${all} tap${all===1?'':'s'} from all years. Hiding keeps them.`:'It has no taps yet.'}</p><p>${b.w?`<button class="main" data-hide="${b.id}">Hide instead</button> `:''}<button data-del2="${b.id}">Delete for good</button> <button data-act="nodel">Cancel</button></p></div>`}
   return `<div class="card row" style="padding-right:6px"><span style="font-size:24px">${b.e}</span><span class="grow" style="overflow-wrap:anywhere"><b>${name}</b><br><span class="mute">${n} tap${n===1?'':'s'} this year${b.w?'':' · hidden'}</span></span>
   <span style="display:flex"><button class="icon" data-edit="${b.id}" aria-label="Edit ${name}">${ICON.edit}</button><button class="icon" data-w="${b.id}" aria-label="${b.w?'Hide':'Show'} ${name}">${b.w?ICON.on:ICON.off}</button><button class="icon" data-del="${b.id}" aria-label="Delete ${name}">${ICON.del}</button></span></div>`;
 }
@@ -265,7 +267,7 @@ function toast(b){
 }
 document.addEventListener('focusin',e=>{if(e.target.id==='wx')clearTimeout(timer)});
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-tap],[data-go],[data-act],[data-w],[data-theme],[data-idea],[data-edit],[data-del],[data-mode],[data-year]');if(!el)return;
+  const el=e.target.closest('[data-tap],[data-go],[data-act],[data-w],[data-theme],[data-idea],[data-edit],[data-del],[data-del2],[data-hide],[data-mode],[data-year]');if(!el)return;
   const d=el.dataset;
   if(d.tap){last={b:d.tap,t:Date.now(),x:''};S.taps.push(last);save();feel(true);render();document.querySelector(`[data-tap="${d.tap}"]`).classList.add('pop');toast(btn(d.tap));return}
   if(d.act==='refresh'){fetch('./',{cache:'reload'}).catch(()=>{}).finally(()=>location.reload());return}
@@ -276,9 +278,12 @@ document.addEventListener('click',e=>{
   if(d.idea!==undefined){const [n,e2,c]=IDEAS[d.idea];S.buttons.push({id:'i'+d.idea+'-'+Date.now(),n,e:e2,c,w:1})}
   if(d.edit)editing=d.edit;
   if(d.act==='noedit'||d.go)editing=null;
-  if(d.del){const b=btn(d.del),n=count(b.id,S.taps);
-    if(!confirm(`Delete "${b.n}"${n?` and its ${n} tap${n===1?'':'s'} from all years`:''}? This can't be undone.${n?' To keep the taps, hide it instead.':''}`))return;
-    S.buttons=S.buttons.filter(x=>x!==b);S.taps=S.taps.filter(t=>t.b!==b.id);editing=null;last=null;hide()}
+  if(d.del){deleting=d.del;editing=null}
+  if(d.edit||d.act==='nodel'||d.go)deleting=null;
+  if(d.hide){btn(d.hide).w=0;deleting=null}
+  if(d.del2){const b=btn(d.del2),n=count(b.id,S.taps);
+    if(!confirm(`Delete "${b.n}"${n?` and its ${n} tap${n===1?'':'s'}`:''}? This can't be undone.`))return;
+    S.buttons=S.buttons.filter(x=>x!==b);S.taps=S.taps.filter(t=>t.b!==b.id);deleting=null;last=null;hide()}
   if(d.act==='openwrap'||d.act==='nowrap'){S.seenWrap=yearName(wrapYear());if(d.act==='openwrap'){view='wrap';viewYear=null;slide=0;scrollTo(0,0)}}
   if(d.act==='nofresh')S.seenFresh=yearName(thisYear()-1);
   if(d.act==='past'){view='peek';viewYear=thisYear()-1;scrollTo(0,0)}
