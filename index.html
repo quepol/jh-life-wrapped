@@ -26,7 +26,7 @@ input,select{font:inherit;color:inherit;background:var(--card);border:1px solid 
 .tap b{display:block;font-size:24px}.tap i{display:block;font-style:normal;font-weight:700;font-size:15px}
 .pop{animation:pop .35s}@keyframes pop{40%{transform:scale(1.14)}}
 .row{display:flex;gap:8px;align-items:center}.row>.grow{flex:1;min-width:0}
-.icon{padding:0;width:40px;height:44px;flex:none;display:grid;place-items:center}.icon svg,[data-mode] svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon{padding:0;width:34px;height:44px;border:0;background:none;flex:none;display:grid;place-items:center}.icon.boxed{width:40px;border:1px solid var(--line);background:var(--card)}.icon svg,[data-mode] svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 [data-mode] svg{vertical-align:-4px}
 #ne,#nc{height:44px}#edit{scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom))}
 .bar{height:10px;border-radius:6px;background:var(--green);margin-top:4px}
@@ -99,7 +99,7 @@ function ranked(list){return S.buttons.map(b=>[b,count(b.id,list)]).filter(x=>x[
 
 function home(){
   const mine=inYear(thisYear()),w=S.buttons.filter(b=>b.w),pages=Math.ceil((w.length+1)/6);page=Math.min(page,pages-1);
-  return `<div class="widget"><p class="row"><b class="grow">My year so far</b><span>${mine.length+(mine.length===1?' tap':' taps')}</span><button class="icon" data-act="cycle" aria-label="Appearance: ${MODES[S.mode||'']}. Change">${ICON[S.mode||'system']}</button></p><div class="grid" style="min-height:196px;align-content:start">
+  return `<div class="widget"><p class="row"><b class="grow">My year so far</b><span>${mine.length+(mine.length===1?' tap':' taps')}</span><button class="icon boxed" data-act="cycle" aria-label="Appearance: ${MODES[S.mode||'']}. Change">${ICON[S.mode||'system']}</button></p><div class="grid" style="min-height:196px;align-content:start">
   ${[...w.map(b=>`<button class="tap" style="background:${colour(b.c)};color:#12302f" data-tap="${b.id}"><b>${b.e}</b>${esc(b.n)}<i>${count(b.id)}</i></button>`),'<button class="tap" data-go="buttons"><b>＋</b>Add a button</button>'].slice(page*6,page*6+6).join('')}</div>
   ${pages>1?`<p class="row" style="margin:8px 0 0"><button data-act="prev" aria-label="Previous page" ${page?'':'disabled style="opacity:.35"'}>‹</button><span class="grow" style="text-align:center;font-size:13px">Page ${page+1} of ${pages}</span><button data-act="nextpage" aria-label="Next page" ${page<pages-1?'':'disabled style="opacity:.35"'}>›</button></p>`:''}
   <p style="margin:10px 0 0"><button data-act="undo" style="width:100%" ${mine.length?'':'disabled'}>${mine.length?'↩︎ Undo last: '+esc(btn(mine[mine.length-1].b).n):'Nothing to undo'}</button></p></div>`;
@@ -135,8 +135,8 @@ function fields(b){
 function row(b){
   if(b.id===editing)return `<form class="card" id="edit">${fields(b)}<p class="row" style="margin-top:12px"><button class="main grow">Save changes</button><button type="button" data-act="noedit">Cancel</button></p></form>`;
   const n=count(b.id),name=esc(b.n);
-  return `<div class="card row"><span style="font-size:24px">${b.e}</span><span class="grow" style="overflow-wrap:anywhere"><b>${name}</b><br><span class="mute">${n} tap${n===1?'':'s'} this year${b.w?'':' · hidden'}</span></span>
-  <button class="icon" data-edit="${b.id}" aria-label="Edit ${name}">${ICON.edit}</button><button class="icon" data-w="${b.id}" aria-label="${b.w?'Hide':'Show'} ${name}">${b.w?ICON.on:ICON.off}</button><button class="icon" data-del="${b.id}" aria-label="Delete ${name}">${ICON.del}</button></div>`;
+  return `<div class="card row" style="padding-right:6px"><span style="font-size:24px">${b.e}</span><span class="grow" style="overflow-wrap:anywhere"><b>${name}</b><br><span class="mute">${n} tap${n===1?'':'s'} this year${b.w?'':' · hidden'}</span></span>
+  <span style="display:flex"><button class="icon" data-edit="${b.id}" aria-label="Edit ${name}">${ICON.edit}</button><button class="icon" data-w="${b.id}" aria-label="${b.w?'Hide':'Show'} ${name}">${b.w?ICON.on:ICON.off}</button><button class="icon" data-del="${b.id}" aria-label="Delete ${name}">${ICON.del}</button></span></div>`;
 }
 function buttons(){
   return `<h1>Your buttons</h1><p class="mute">Add as many as you like. Use the arrows on the Tap screen to see them all. Hiding one keeps its tally.</p>
