@@ -29,6 +29,7 @@ input,select{font:inherit;color:inherit;background:var(--card);border:1px solid 
 .icon{padding:0;width:34px;height:44px;border:0;background:none;flex:none;display:grid;place-items:center}.icon.boxed{width:40px;border:1px solid var(--line);background:var(--card)}.icon svg,[data-mode] svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 [data-mode] svg{vertical-align:-4px}
 #ne,#nc{height:44px}#edit,#delpanel{scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom))}
+.careful{border:2px solid #d0453b}.careful button{border:2px solid #d0453b}
 .bar{height:10px;border-radius:6px;background:var(--green);margin-top:4px}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
 nav button{border:0;flex:1;min-width:0;max-width:100px;font-size:12px;padding:6px 0}nav span{display:block;font-size:20px}nav button[aria-current=page]{background:var(--mint);font-weight:700}
@@ -134,7 +135,7 @@ function settings(){
   <div class="card"><b>My year runs</b><p>${[['','Calendar (January)'],['school','School (September)']].map(([k,v])=>`<button data-year="${k}" aria-pressed="${(S.year||'')===k}">${v}${(S.year||'')===k?' ✓':''}</button>`).join(' ')}</p><p class="mute">This changes what you see. Every tap stays saved.</p></div>
   <div class="card"><b>App</b><p class="mute">Gets the latest version. Your buttons and taps stay.</p><button data-act="refresh">Refresh</button></div>
   <div class="card"><b>Backup</b><p class="mute">A backup is a file with your buttons, taps and notes. Anyone who has it can read them, so keep it somewhere private.</p><p><button data-act="backup">Save backup</button> <button data-act="restore">Restore</button></p></div>
-  <div class="card"><b>Start over</b><p class="mute">Reset to zero clears every tap and note, from all years. Your buttons stay.</p><p><button data-act="zero">Reset to zero</button></p>
+  <div class="card careful"><b>⚠️ Start over</b><p class="mute">Reset to zero clears every tap and note, from all years. Your buttons stay.</p><p><button data-act="zero">Reset to zero</button></p>
   <p class="mute">Reset app deletes your buttons, taps and settings, like new. Neither can be undone.</p><p><button data-act="reset">Reset app</button></p></div>
   <hr style="border:0;border-top:1px solid var(--line);margin:28px 0 8px"><div style="font-size:13px"><p class="mute"><b>For testing and development</b></p><p class="mute">${S.sample?'You are looking at made-up sample data.':'Start tapping, or load a made-up year to see a full peek and wrap.'}</p>
   <p><button data-act="sample">Load sample data</button></p></div>`;
