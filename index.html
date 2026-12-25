@@ -90,7 +90,7 @@ function ranked(){return S.buttons.map(b=>[b,count(b.id)]).filter(x=>x[1]).sort(
 
 function home(){
   const w=S.buttons.filter(b=>b.w),pages=Math.ceil((w.length+1)/6);page=Math.min(page,pages-1);
-  return `<div class="widget"><p class="row"><b class="grow">My buttons</b><span>${S.taps.length+(S.taps.length===1?' tap':' taps')}</span><button class="icon" data-act="cycle" aria-label="Appearance: ${MODES[S.mode||'']}. Change">${ICON[S.mode||'system']}</button></p><div class="grid" style="min-height:196px;align-content:start">
+  return `<div class="widget"><p class="row"><b class="grow">My year so far</b><span>${S.taps.length+(S.taps.length===1?' tap':' taps')}</span><button class="icon" data-act="cycle" aria-label="Appearance: ${MODES[S.mode||'']}. Change">${ICON[S.mode||'system']}</button></p><div class="grid" style="min-height:196px;align-content:start">
   ${[...w.map(b=>`<button class="tap" style="background:${colour(b.c)};color:#12302f" data-tap="${b.id}"><b>${b.e}</b>${esc(b.n)}<i>${count(b.id)}</i></button>`),'<button class="tap" data-go="buttons"><b>＋</b>Add a button</button>'].slice(page*6,page*6+6).join('')}</div>
   ${pages>1?`<p class="row" style="margin:8px 0 0"><button data-act="prev" aria-label="Previous page" ${page?'':'disabled style="opacity:.35"'}>‹</button><span class="grow" style="text-align:center;font-size:13px">Page ${page+1} of ${pages}</span><button data-act="nextpage" aria-label="Next page" ${page<pages-1?'':'disabled style="opacity:.35"'}>›</button></p>`:''}
   <p style="margin:10px 0 0"><button data-act="undo" style="width:100%" ${S.taps.length?'':'disabled'}>${S.taps.length?'↩︎ Undo last: '+esc(btn(S.taps[S.taps.length-1].b).n):'Nothing to undo'}</button></p></div>`;
