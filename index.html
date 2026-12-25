@@ -136,7 +136,7 @@ function settings(){
   <div class="card"><b>Backup</b><p class="mute">A backup is a file with your buttons, taps and notes. Anyone who has it can read them, so keep it somewhere private.</p><p><button data-act="backup">Save backup</button> <button data-act="restore">Restore</button></p></div>
   <div class="card"><b>Start over</b><p class="mute">Reset to zero clears every tap and note, from all years. Your buttons stay.</p><p><button data-act="zero">Reset to zero</button></p>
   <p class="mute">Reset app deletes your buttons, taps and settings, like new. Neither can be undone.</p><p><button data-act="reset">Reset app</button></p></div>
-  <div class="card"><b>Testing it?</b><p class="mute">${S.sample?'You are looking at made-up sample data.':'Start tapping, or load a made-up year to see a full peek and wrap.'}</p>
+  <hr style="border:0;border-top:1px solid var(--line);margin:28px 0 8px"><div style="font-size:13px"><p class="mute"><b>For testing and development</b></p><p class="mute">${S.sample?'You are looking at made-up sample data.':'Start tapping, or load a made-up year to see a full peek and wrap.'}</p>
   <p><button data-act="sample">Load sample data</button></p></div>`;
 }
 const IDEAS=[['Spoke up','🎤',1],['Tried something new','🌱',2],['Finished it','🏁',3],['Helped someone','🤝',4],['Asked for help','🙋',5],['Kept going','💪',0]];
