@@ -16,9 +16,10 @@ Home Screen web app, not a native widget. One tap on the icon opens the Tap scre
 - Tap, Peek and totals count the current year. During a new year's first month the Wrap opens on the year just finished.
 
 ## Screens
+- First launch: a welcome below the buttons (what it is, how to use it, add to Home Screen) until closed.
 - Tap: only the button area, with the appearance icon. Six buttons a page with ‹ › arrows, "Add a button" last, undo back to zero, optional words after a tap.
 - Settings: sound and vibration, themes, refresh, sample data (two years), Reset to zero (taps only) and Reset app (back to new). Save backup and Restore (a text file the user keeps; Restore replaces everything after a confirm).
-- Buttons: one starter (Took a risk), tap-to-add ideas, unlimited custom buttons. Each can be edited, hidden or deleted (deleting removes its taps, after a confirm).
+- Buttons: one starter (Took a risk), tap-to-add ideas, unlimited custom buttons. Each can be edited, hidden or deleted (deleting removes its taps, after a panel offering Hide and then a confirm).
 - Peek: tallies, gone quiet (45 days), latest notes.
 - Wrap: story cards; share any card as a 1080 x 1920 image. The preview warns when a card shows notes or a button the user named.
 - Themes: green and blue by default; Bubblegum, Primary Pop, Fall, Sunset, each with light and dark. Appearance follows the system unless changed, from Settings or the icon on Tap. Share cards stay light.
