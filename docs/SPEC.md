@@ -12,7 +12,7 @@ Home Screen web app, not a native widget. One tap on the icon opens the Tap scre
 - Every tap is kept. A year is a filter over tap dates.
 - Settings: a year is January to December, or a school year (September 1 to August 31).
 - Peek and Wrap: a picker for past years, shown once there is one. Past years are view-only.
-- Tap: in a new year's first month, a notice that last year's Wrap is ready (needs 3 taps), until opened or dismissed.
+- Tap: in a new year's first month, a notice that last year's Wrap is ready (needs 3 taps), until opened or dismissed. Below the buttons, a closable note says counts started fresh and links to last year in Peek.
 - Tap, Peek and totals count the current year. During a new year's first month the Wrap opens on the year just finished.
 
 ## Screens
@@ -20,7 +20,7 @@ Home Screen web app, not a native widget. One tap on the icon opens the Tap scre
 - Settings: sound and vibration, themes, refresh, sample data (two years), Reset to zero (taps only) and Reset app (back to new). Save backup and Restore (a text file the user keeps; Restore replaces everything after a confirm).
 - Buttons: one starter (Took a risk), tap-to-add ideas, unlimited custom buttons. Each can be edited, hidden or deleted (deleting removes its taps, after a confirm).
 - Peek: tallies, gone quiet (45 days), latest notes.
-- Wrap: story cards; share any card as a 1080 x 1920 image.
+- Wrap: story cards; share any card as a 1080 x 1920 image. The preview warns when a card shows notes or a button the user named.
 - Themes: green and blue by default; Bubblegum, Primary Pop, Fall, Sunset, each with light and dark. Appearance follows the system unless changed, from Settings or the icon on Tap. Share cards stay light.
 
 ## Limits
@@ -31,7 +31,6 @@ Home Screen web app, not a native widget. One tap on the icon opens the Tap scre
 ## Next
 1. Test on real phones: install, offline, sound, sharing, data surviving a restart.
 2. December banner.
-3. Warn before sharing a card with custom button names.
 
 ## Later
 Home Screen widget, photos and voice notes, goals, School Year Wrap.
