@@ -12,6 +12,7 @@ Home Screen web app, not a native widget. One tap on the icon opens the Tap scre
 - Every tap is kept. A year is a filter over tap dates.
 - Settings: a year is January to December, or a school year (September 1 to August 31).
 - Peek and Wrap: a picker for past years, shown once there is one. Past years are view-only.
+- Tap: in a new year's first month, a notice that last year's Wrap is ready (needs 3 taps), until opened or dismissed.
 - Tap, Peek and totals count the current year. During a new year's first month the Wrap opens on the year just finished.
 
 ## Screens
