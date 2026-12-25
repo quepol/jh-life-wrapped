@@ -189,11 +189,18 @@ function slides(){
   out.push(['One to take with you','What next?','Pick one button you want to tap more.']);
   return out;
 }
+// A button someone named themselves can hold a friend's name or something private.
+const builtIn=n=>n==='Took a risk'||IDEAS.some(i=>i[0]===n);
+function shareWarning([title,big]){
+  if(title==='In your words')return '<p class="mute">This one shows words you wrote. Check them first.</p>';
+  const b=S.buttons.find(b=>!builtIn(b.n)&&big===b.e+' '+esc(b.n));
+  return b?`<p class="mute">This one shows a button you named: <b>${esc(b.n)}</b>. Check it first.</p>`:'';
+}
 function wrap(){
   const s=slides();slide=Math.min(slide,s.length-1);const [a,b,c]=s[slide];
   return `${picker(shownWrap())}${S.sample?'<p class="mute">Sample data, made up for testing.</p>':''}<div class="slide" aria-live="polite"><p>${a}</p><div class="big">${b}</div><div>${c}</div></div>
   <p class="row"><button data-act="back" ${slide?'':'disabled'}>Back</button><span class="grow mute" style="text-align:center">${slide+1} of ${s.length}</span><button class="main" data-act="next">${slide<s.length-1?'Next':'Replay'}</button></p>
-  ${inYear(shownWrap()).length<3?'':sharing?`<div class="card" style="text-align:center"><b>Only this card gets shared</b>${s[slide][0]==='In your words'?'<p class="mute">This one shows words you wrote. Check them first.</p>':''}<p><img id="ci" src="${cardImage()}" alt="Your share card as an image" style="width:100%;border-radius:18px"></p><p class="mute">Share it, or press and hold the image to save it.</p><button class="main" data-act="save">Share image</button> <button data-act="cancel">Keep it private</button></div>`:'<p><button data-act="share">Make a share image</button></p>'}`;
+  ${inYear(shownWrap()).length<3?'':sharing?`<div class="card" style="text-align:center"><b>Only this card gets shared</b>${shareWarning(s[slide])}<p><img id="ci" src="${cardImage()}" alt="Your share card as an image" style="width:100%;border-radius:18px"></p><p class="mute">Share it, or press and hold the image to save it.</p><button class="main" data-act="save">Share image</button> <button data-act="cancel">Keep it private</button></div>`:'<p><button data-act="share">Make a share image</button></p>'}`;
 }
 function plain(h){const d=document.createElement('div');d.innerHTML=h.replace(/<\/p>/g,'\n');return d.textContent.trim()}
 function cardImage(){
