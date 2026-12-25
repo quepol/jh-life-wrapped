@@ -73,11 +73,14 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const btn=id=>S.buttons.find(b=>b.id===id);
 // Every tap is kept. A "year" is only a filter over tap dates.
-const yearOf=t=>new Date(t).getFullYear();
+// A school year runs September 1 to August 31 and is numbered by the year it starts in.
+const school=()=>S.year==='school';
+const yearOf=t=>{const d=new Date(t);return d.getFullYear()-(school()&&d.getMonth()<8?1:0)};
+const yearName=y=>school()?`${y}–${String((y+1)%100).padStart(2,'0')}`:String(y);
 const thisYear=()=>yearOf(Date.now());
 const inYear=y=>S.taps.filter(t=>yearOf(t.t)===y);
 // For the first month of a new year, the Wrap still opens on the year just finished.
-const wrapYear=()=>{const y=thisYear();return new Date().getMonth()===0&&inYear(y-1).length?y-1:y};
+const wrapYear=()=>{const y=thisYear();return new Date().getMonth()===(school()?8:0)&&inYear(y-1).length?y-1:y};
 const count=(id,list=inYear(thisYear()))=>list.filter(t=>t.b===id).length;
 const $=id=>document.getElementById(id);
 
@@ -105,6 +108,7 @@ function settings(){
   return `<h1>Settings</h1><p class="mute">Tap what you did. It stays on this device.</p>
   <p><button data-act="quiet" aria-pressed="${!S.quiet}">${S.quiet?'🔇 Sound and buzz off':'🔊 Sound and buzz on'}</button></p>
   <div class="card"><b>Appearance</b><p>${Object.entries(MODES).map(([k,v])=>`<button data-mode="${k}" aria-pressed="${(S.mode||'')===k}">${ICON[k||'system']} ${v}${(S.mode||'')===k?' ✓':''}</button>`).join(' ')}</p></div>
+  <div class="card"><b>My year runs</b><p>${[['','Calendar (January)'],['school','School (September)']].map(([k,v])=>`<button data-year="${k}" aria-pressed="${(S.year||'')===k}">${v}${(S.year||'')===k?' ✓':''}</button>`).join(' ')}</p><p class="mute">This changes what you see. Every tap stays saved.</p></div>
   <div class="card"><b>Themes</b><p>${Object.entries(THEMES).map(([k,v])=>`<button data-theme="${k}" aria-pressed="${(S.theme||'')===k}">${v[0]}${(S.theme||'')===k?' ✓':''}</button>`).join(' ')}</p></div>
   <div class="card"><b>App</b><p class="mute">Gets the latest version. Your buttons and taps stay.</p><button data-act="refresh">Refresh</button></div>
   <div class="card"><b>Backup</b><p class="mute">A backup is a file with your buttons, taps and notes. Anyone who has it can read them, so keep it somewhere private.</p><p><button data-act="backup">Save backup</button> <button data-act="restore">Restore</button></p></div>
@@ -146,7 +150,7 @@ function peek(){
   const y=thisYear(),mine=inYear(y),t=ranked(mine),max=t.length?t[0][1]:1,recent=mine.slice(-30).reverse().filter(x=>x.x).slice(0,4);
   const cut=Date.now()-45*864e5;
   const quiet=t.filter(([b])=>!mine.some(x=>x.b===b.id&&x.t>cut)).map(x=>x[0].e+' '+esc(x[0].n));
-  return `<h1>Peek</h1><p class="mute">A quick look, any time. The surprises wait for December.</p>
+  return `<h1>Peek</h1><p class="mute">A quick look, any time. The surprises wait for ${school()?'June':'December'}.</p>
   ${!t.length?'<div class="card">Nothing yet. Your first tap starts the story.</div>':''}
   ${mine.length&&mine.length<10?`<div class="card">Early signs: you're a <b>${esc(t[0][0].n)}</b> person.</div>`:''}
   ${t.length?`<div class="card">${t.map(([b,n])=>`<p>${b.e} ${esc(b.n)} <b>${n}</b></p><div class="bar" style="width:${n/max*100}%"></div>`).join('')}</div>`:''}
@@ -158,7 +162,7 @@ function slides(){
   const y=wrapYear(),mine=inYear(y),t=ranked(mine),n=mine.length;
   if(n<3)return [['Your wrap is warming up',`${n} tap${n===1?'':'s'}`,'Add a few more, or load the sample year in Settings.']];
   const m=months(mine),bi=m.indexOf(Math.max(...m)),out=[];
-  out.push([`Your ${y}`,'Wrapped','Tap Next when you\'re ready.']);
+  out.push([`Your ${yearName(y)}${school()?' school year':''}`,'Wrapped','Tap Next when you\'re ready.']);
   out.push(['You showed up',n,`moments across ${m.filter(Boolean).length} month${m.filter(Boolean).length>1?'s':''}.`]);
   out.push(['Your top button',t[0][0].e+' '+esc(t[0][0].n),`${t[0][1]} times. That's very you.`]);
   out.push(['Your most chaotic month',M[bi],`${m[bi]} taps. A lot was going on.`]);
@@ -199,7 +203,7 @@ function cardImage(){
   block(a,60,600,p.ink,610,1.3);
   block(b,230,900,p.acc,940,1.2);
   block(c,58,500,p.ink,1290,1.45);
-  block(S.sample?'sample year, made up':String(wrapYear()),42,600,p.ink,1780,1.2);
+  block(S.sample?'sample year, made up':yearName(wrapYear())+(school()?' school year':''),42,600,p.ink,1780,1.2);
   return v.toDataURL('image/png');
 }
 function render(){
@@ -226,7 +230,7 @@ function toast(b){
 }
 document.addEventListener('focusin',e=>{if(e.target.id==='wx')clearTimeout(timer)});
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-tap],[data-go],[data-act],[data-w],[data-theme],[data-idea],[data-edit],[data-del],[data-mode]');if(!el)return;
+  const el=e.target.closest('[data-tap],[data-go],[data-act],[data-w],[data-theme],[data-idea],[data-edit],[data-del],[data-mode],[data-year]');if(!el)return;
   const d=el.dataset;
   if(d.tap){last={b:d.tap,t:Date.now(),x:''};S.taps.push(last);save();feel(true);render();document.querySelector(`[data-tap="${d.tap}"]`).classList.add('pop');toast(btn(d.tap));return}
   if(d.act==='refresh'){fetch('./',{cache:'reload'}).catch(()=>{}).finally(()=>location.reload());return}
@@ -244,6 +248,7 @@ document.addEventListener('click',e=>{
   if(d.act==='nextpage')page++;
   if(d.theme!==undefined)S.theme=d.theme;
   if(d.mode!==undefined)S.mode=d.mode;
+  if(d.year!==undefined)S.year=d.year;
   if(d.act==='cycle'){const k=Object.keys(MODES);S.mode=k[(k.indexOf(S.mode||'')+1)%k.length]}
   if(d.act==='quiet'){S.quiet=!S.quiet;feel(true)}
   if(d.go||d.act==='next'||d.act==='back'||d.act==='cancel')sharing=false;
@@ -253,7 +258,7 @@ document.addEventListener('click',e=>{
   if(d.act==='undo'&&inYear(thisYear()).length){S.taps.splice(S.taps.lastIndexOf(inYear(thisYear()).pop()),1);last=null;hide();feel(false)}
   if(d.act==='sample'){
     if(!S.sample&&(S.taps.length||S.buttons.length>1)&&!confirm("Replace your buttons and taps with the sample year? This can't be undone."))return;
-    const {theme,quiet,mode}=S;sample();Object.assign(S,{theme,quiet,mode});sharing=false;last=null;hide()}
+    const {theme,quiet,mode,year}=S;sample();Object.assign(S,{theme,quiet,mode,year});sharing=false;last=null;hide()}
   if(d.act==='zero'){if(!S.taps.length||!confirm("Clear every tap and note from all years? Your buttons stay. This can't be undone."))return;
     S.taps=[];S.sample=false;sharing=false;last=null;hide()}
   if(d.act==='reset'){if(!confirm("Reset the app? This deletes your buttons, taps and settings. It can't be undone."))return;
@@ -289,6 +294,7 @@ function readBackup(text){
   out.taps=d.taps.filter(t=>ids.has(t.b)&&Number.isFinite(t.t)).map(t=>({b:String(t.b),t:t.t,x:String(t.x||'').slice(0,40)})).sort((a,b)=>a.t-b.t);
   if(Object.hasOwn(THEMES,d.theme))out.theme=d.theme;
   if(Object.hasOwn(MODES,d.mode))out.mode=d.mode;
+  if(d.year==='school')out.year=d.year;
   out.quiet=!!d.quiet;out.sample=!!d.sample;return out;
 }
 document.addEventListener('change',async e=>{
