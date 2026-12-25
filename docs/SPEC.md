@@ -6,15 +6,15 @@ Home Screen web app, not a native widget. One tap on the icon opens the Tap scre
 ## Data
 - Button: id, name (max 24 characters), emoji, colour, shown or hidden.
 - Tap: button id, timestamp, optional words (max 40 characters).
-- Settings: theme, sound and vibration on or off.
+- Settings: theme, appearance (system, light or dark), sound and vibration on or off.
 
 ## Screens
-- Tap: only the button area. Six buttons a page with ‹ › arrows, "Add a button" last, undo back to zero, optional words after a tap.
+- Tap: only the button area, with the appearance icon. Six buttons a page with ‹ › arrows, "Add a button" last, undo back to zero, optional words after a tap.
 - Settings: sound and vibration, themes, refresh, sample year, Reset to zero (taps only) and Reset app (back to new).
 - Buttons: one starter (Took a risk), tap-to-add ideas, unlimited custom buttons. Each can be edited, hidden or deleted (deleting removes its taps, after a confirm).
 - Peek: tallies, gone quiet (45 days), latest notes.
 - Wrap: story cards; share any card as a 1080 x 1920 image.
-- Themes: green and blue by default; Bubblegum, Primary Pop, Fall, Sunset.
+- Themes: green and blue by default; Bubblegum, Primary Pop, Fall, Sunset, each with light and dark. Appearance follows the system unless changed, from Settings or the icon on Tap. Share cards stay light.
 
 ## Limits
 - iPhones don't support vibration from web pages.
