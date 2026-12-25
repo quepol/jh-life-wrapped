@@ -26,6 +26,7 @@ input,select{font:inherit;color:inherit;background:var(--card);border:1px solid 
 .tap b{display:block;font-size:24px}.tap i{display:block;font-style:normal;font-weight:700;font-size:15px}
 .pop{animation:pop .35s}@keyframes pop{40%{transform:scale(1.14)}}
 .row{display:flex;gap:8px;align-items:center}.row>.grow{flex:1;min-width:0}
+.icon{padding:0;width:40px;height:44px;flex:none;display:grid;place-items:center}.icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .bar{height:10px;border-radius:6px;background:var(--green);margin-top:4px}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
 nav button{border:0;flex:1;min-width:0;max-width:100px;font-size:12px;padding:6px 0}nav span{display:block;font-size:20px}nav button[aria-current=page]{background:var(--mint);font-weight:700}
@@ -50,7 +51,7 @@ sunset:['Sunset','#fff3ee','#fffaf8','#3a1a3d','#75536f','#a2386a','#d5c2f5','#f
 const VARS=['bg','card','ink','mute','green','blue','mint','line'];
 function paint(){const t=THEMES[S.theme||''],r=document.documentElement.style;VARS.forEach((v,i)=>t[1]?r.setProperty('--'+v,t[i+1]):r.removeProperty('--'+v));t[1]?r.setProperty('--on','#fff'):r.removeProperty('--on')}
 const colour=i=>(THEMES[S.theme||''][9]||COL)[i];
-let page=0,sharing=false,S=fresh(),view='home',slide=0,last=null,timer;
+let editing=null,page=0,sharing=false,S=fresh(),view='home',slide=0,last=null,timer;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const btn=id=>S.buttons.find(b=>b.id===id);
@@ -89,15 +90,28 @@ function ideas(){
   const left=IDEAS.map((x,i)=>[x,i]).filter(([x])=>!S.buttons.some(b=>b.n===x[0]));
   return left.length?`<h2>Tap to add</h2><p class="mute">Take any you like, or make your own below.</p><p>${left.map(([x,i])=>`<button data-idea="${i}">${x[1]} ${x[0]} ＋</button>`).join(' ')}</p>`:'';
 }
+const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const EYE='M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6z';
+const ICON={edit:svg('M4 20l1-4L16 5l3 3L8 19zM14 7l3 3'),on:svg(EYE),off:svg(EYE+'M4 4l16 16'),del:svg('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5')};
+const COLOURS=['Mint','Sky','Seafoam','Ice blue','Leaf','Teal'];
+function fields(b){
+  return `<label>Name<input id="nn" maxlength="24" placeholder="Spoke up in class" value="${b?esc(b.n):''}" required></label>
+  <label>Emoji<input id="ne" maxlength="4" placeholder="🎤" value="${b?b.e:''}"></label>
+  <label>Colour<select id="nc">${COLOURS.map((c,i)=>`<option value="${i}" ${b&&b.c===i?'selected':''}>${c}</option>`).join('')}</select></label>`;
+}
+function row(b){
+  if(b.id===editing)return `<form class="card" id="edit">${fields(b)}<p><button class="main">Save</button> <button type="button" data-act="noedit">Cancel</button></p></form>`;
+  const n=count(b.id),name=esc(b.n);
+  return `<div class="card row"><span style="font-size:24px">${b.e}</span><span class="grow" style="overflow-wrap:anywhere"><b>${name}</b><br><span class="mute">${n} tap${n===1?'':'s'}${b.w?'':' · hidden'}</span></span>
+  <button class="icon" data-edit="${b.id}" aria-label="Edit ${name}">${ICON.edit}</button><button class="icon" data-w="${b.id}" aria-label="${b.w?'Hide':'Show'} ${name}">${b.w?ICON.on:ICON.off}</button><button class="icon" data-del="${b.id}" aria-label="Delete ${name}">${ICON.del}</button></div>`;
+}
 function buttons(){
   return `<h1>Your buttons</h1><p class="mute">Add as many as you like. Use the arrows on the Tap screen to see them all. Hiding one keeps its tally.</p>
   ${ideas()}
-  ${S.buttons.map(b=>`<div class="card row"><span style="font-size:24px">${b.e}</span><span class="grow"><b>${esc(b.n)}</b><br><span class="mute">${count(b.id)} taps</span></span><button data-w="${b.id}">${b.w?'Showing ✓':'Show'}</button></div>`).join('')}
-  <h2>Make a new one</h2><form class="card" id="new">
-  <label>Name<input id="nn" maxlength="24" placeholder="Spoke up in class" required></label>
-  <label>Emoji<input id="ne" maxlength="4" placeholder="🎤"></label>
-  <label>Colour<select id="nc"><option value="0">Mint</option><option value="1">Sky</option><option value="2">Seafoam</option><option value="3">Ice blue</option><option value="4">Leaf</option><option value="5">Teal</option></select></label>
-  <p><button class="main">Create button</button></p></form>`;
+  ${S.buttons.map(row).join('')}
+  ${editing?'':`<h2>Make a new one</h2><form class="card" id="new">
+  ${fields()}
+  <p><button class="main">Create button</button></p></form>`}`;
 }
 function peek(){
   const t=ranked(),max=t.length?t[0][1]:1,recent=S.taps.slice(-30).reverse().filter(x=>x.x).slice(0,4);
@@ -120,7 +134,7 @@ function slides(){
   out.push(['Your top button',t[0][0].e+' '+esc(t[0][0].n),`${t[0][1]} times. That's very you.`]);
   out.push(['Your most chaotic month',M[bi],`${m[bi]} taps. A lot was going on.`]);
   const r=months(S.taps.filter(x=>x.b==='risk')),ri=r.indexOf(Math.max(...r)),rn=r.reduce((a,b)=>a+b,0);
-  if(rn)out.push(['Brave mode',`${rn} risk${rn>1?'s':''}`,`Your boldest month was ${M[ri]}, with ${r[ri]}.`]);
+  if(rn&&btn('risk').n==='Took a risk')out.push(['Brave mode',`${rn} risk${rn>1?'s':''}`,`Your boldest month was ${M[ri]}, with ${r[ri]}.`]);
   let gap=0;for(let i=1;i<n;i++)gap=Math.max(gap,Math.round((S.taps[i].t-S.taps[i-1].t)/864e5));
   if(gap>6)out.push(['Longest quiet stretch',`${gap} days`,'Even main characters need a break. You came back.']);
   const once=t.filter(x=>x[1]===1)[0];
@@ -183,12 +197,17 @@ function toast(b){
 }
 document.addEventListener('focusin',e=>{if(e.target.id==='wx')clearTimeout(timer)});
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-tap],[data-go],[data-act],[data-w],[data-theme],[data-idea]');if(!el)return;
+  const el=e.target.closest('[data-tap],[data-go],[data-act],[data-w],[data-theme],[data-idea],[data-edit],[data-del]');if(!el)return;
   const d=el.dataset;
   if(d.tap){last={b:d.tap,t:Date.now(),x:''};S.taps.push(last);save();feel(true);render();document.querySelector(`[data-tap="${d.tap}"]`).classList.add('pop');toast(btn(d.tap));return}
   if(d.act==='save'){const [h,z]=$('ci').src.split(',');const f=new File([Uint8Array.from(atob(z),c=>c.charCodeAt(0))],'life-wrapped.png',{type:'image/png'});
     if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const l=document.createElement('a');l.href=$('ci').src;l.download=f.name;l.click()}return}
   if(d.idea!==undefined){const [n,e2,c]=IDEAS[d.idea];S.buttons.push({id:'i'+d.idea+'-'+Date.now(),n,e:e2,c,w:1})}
+  if(d.edit)editing=d.edit;
+  if(d.act==='noedit'||d.go)editing=null;
+  if(d.del){const b=btn(d.del),n=count(b.id);
+    if(!confirm(`Delete "${b.n}"${n?` and its ${n} tap${n===1?'':'s'}`:''}? This can't be undone.${n?' To keep the taps, hide it instead.':''}`))return;
+    S.buttons=S.buttons.filter(x=>x!==b);S.taps=S.taps.filter(t=>t.b!==b.id);editing=null;last=null;hide()}
   if(d.act==='prev')page--;
   if(d.act==='nextpage')page++;
   if(d.theme!==undefined)S.theme=d.theme;
@@ -208,6 +227,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='words'){if(last)last.x=$('wx').value.trim();save();hide();render()}
+  if(e.target.id==='edit'){const n=$('nn').value.trim(),b=btn(editing);if(!n||!b)return;
+    Object.assign(b,{n,e:esc($('ne').value.trim()||'⭐'),c:+$('nc').value});editing=null;save();render()}
   if(e.target.id==='new'){const n=$('nn').value.trim();if(!n)return;
     S.buttons.push({id:'c'+Date.now(),n,e:esc($('ne').value.trim()||'⭐'),c:+$('nc').value,w:1});
     save();view='home';render()}
