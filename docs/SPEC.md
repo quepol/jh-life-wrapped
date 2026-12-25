@@ -10,7 +10,7 @@ Home Screen web app, not a native widget. One tap on the icon opens the Tap scre
 
 ## Screens
 - Tap: only the button area. Six buttons a page with ‹ › arrows, "Add a button" last, undo back to zero, optional words after a tap.
-- Settings: sound and vibration, themes, sample year and reset.
+- Settings: sound and vibration, themes, refresh, sample year and reset.
 - Buttons: one starter (Took a risk), tap-to-add ideas, unlimited custom buttons. Each can be edited, hidden or deleted (deleting removes its taps, after a confirm).
 - Peek: tallies, gone quiet (45 days), latest notes.
 - Wrap: story cards; share any card as a 1080 x 1920 image.
