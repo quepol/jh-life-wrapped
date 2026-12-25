@@ -1,0 +1,30 @@
+# Version one spec
+
+## Platform
+Home Screen web app, not a native widget. One tap on the icon opens the Tap screen.
+
+## Data
+- Button: id, name (max 24 characters), emoji, colour, shown or hidden.
+- Tap: button id, timestamp, optional words (max 40 characters).
+- Settings: theme, sound and vibration on or off.
+
+## Screens
+- Tap: six buttons a page with ‹ › arrows, "Add a button" last, undo back to zero, optional words after a tap.
+- Buttons: one starter (Took a risk), tap-to-add ideas, unlimited custom buttons.
+- Peek: tallies, gone quiet (45 days), latest notes.
+- Wrap: story cards; share any card as a 1080 x 1920 image.
+- Themes: green and blue by default; Bubblegum, Primary Pop, Fall, Sunset.
+
+## Limits
+- iPhones don't support vibration from web pages.
+- No push notifications without a server. In December, show a banner when the app opens.
+- Data lives on one device and can be lost. Backup is undecided.
+
+## Next
+1. Test on real phones: install, offline, sound, sharing, data surviving a restart.
+2. December banner; Wrap counts January 1 to today.
+3. Move "Load sample year" and "Reset to zero" out of everyday view.
+4. Warn before sharing a card with custom button names.
+
+## Later
+Home Screen widget, photos and voice notes, goals, School Year Wrap.
