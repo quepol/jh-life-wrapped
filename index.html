@@ -106,16 +106,16 @@ function home(){
 }
 function settings(){
   return `<h1>Settings</h1><p class="mute">Tap what you did. It stays on this device.</p>
-  <p><button data-act="quiet" aria-pressed="${!S.quiet}">${S.quiet?'🔇 Sound and buzz off':'🔊 Sound and buzz on'}</button></p>
+  <div class="card"><b>Sound</b><p><button data-act="quiet" aria-pressed="${!S.quiet}">${S.quiet?'🔇 Sound and buzz off':'🔊 Sound and buzz on'}</button></p></div>
   <div class="card"><b>Appearance</b><p>${Object.entries(MODES).map(([k,v])=>`<button data-mode="${k}" aria-pressed="${(S.mode||'')===k}">${ICON[k||'system']} ${v}${(S.mode||'')===k?' ✓':''}</button>`).join(' ')}</p></div>
-  <div class="card"><b>My year runs</b><p>${[['','Calendar (January)'],['school','School (September)']].map(([k,v])=>`<button data-year="${k}" aria-pressed="${(S.year||'')===k}">${v}${(S.year||'')===k?' ✓':''}</button>`).join(' ')}</p><p class="mute">This changes what you see. Every tap stays saved.</p></div>
   <div class="card"><b>Themes</b><p>${Object.entries(THEMES).map(([k,v])=>`<button data-theme="${k}" aria-pressed="${(S.theme||'')===k}">${v[0]}${(S.theme||'')===k?' ✓':''}</button>`).join(' ')}</p></div>
+  <div class="card"><b>My year runs</b><p>${[['','Calendar (January)'],['school','School (September)']].map(([k,v])=>`<button data-year="${k}" aria-pressed="${(S.year||'')===k}">${v}${(S.year||'')===k?' ✓':''}</button>`).join(' ')}</p><p class="mute">This changes what you see. Every tap stays saved.</p></div>
   <div class="card"><b>App</b><p class="mute">Gets the latest version. Your buttons and taps stay.</p><button data-act="refresh">Refresh</button></div>
   <div class="card"><b>Backup</b><p class="mute">A backup is a file with your buttons, taps and notes. Anyone who has it can read them, so keep it somewhere private.</p><p><button data-act="backup">Save backup</button> <button data-act="restore">Restore</button></p></div>
-  <div class="card"><b>Testing it?</b><p class="mute">${S.sample?'You are looking at made-up sample data.':'Start tapping, or load a made-up year to see a full peek and wrap.'}</p>
-  <p><button data-act="sample">Load sample data</button></p></div>
   <div class="card"><b>Start over</b><p class="mute">Reset to zero clears every tap and note, from all years. Your buttons stay.</p><p><button data-act="zero">Reset to zero</button></p>
-  <p class="mute">Reset app deletes your buttons, taps and settings, like new. Neither can be undone.</p><p><button data-act="reset">Reset app</button></p></div>`;
+  <p class="mute">Reset app deletes your buttons, taps and settings, like new. Neither can be undone.</p><p><button data-act="reset">Reset app</button></p></div>
+  <div class="card"><b>Testing it?</b><p class="mute">${S.sample?'You are looking at made-up sample data.':'Start tapping, or load a made-up year to see a full peek and wrap.'}</p>
+  <p><button data-act="sample">Load sample data</button></p></div>`;
 }
 const IDEAS=[['Spoke up','🎤',1],['Tried something new','🌱',2],['Finished it','🏁',3],['Helped someone','🤝',4],['Asked for help','🙋',5],['Kept going','💪',0]];
 function ideas(){
