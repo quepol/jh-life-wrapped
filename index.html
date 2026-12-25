@@ -40,6 +40,7 @@ nav button{border:0;flex:1;min-width:0;max-width:100px;font-size:12px;padding:6p
 <main id="app"></main>
 <div id="toast" role="status"></div>
 <nav id="nav"></nav>
+<input type="file" id="file" accept=".txt,.json,text/plain,application/json" hidden>
 <script>
 const KEY='lifewrapped-v1',M=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const COL=['#c9efd9','#a9ddf3','#b5e8d5','#cdeaf8','#d9f2c4','#bfe6e6'];
@@ -99,6 +100,7 @@ function settings(){
   <div class="card"><b>Appearance</b><p>${Object.entries(MODES).map(([k,v])=>`<button data-mode="${k}" aria-pressed="${(S.mode||'')===k}">${ICON[k||'system']} ${v}${(S.mode||'')===k?' ✓':''}</button>`).join(' ')}</p></div>
   <div class="card"><b>Themes</b><p>${Object.entries(THEMES).map(([k,v])=>`<button data-theme="${k}" aria-pressed="${(S.theme||'')===k}">${v[0]}${(S.theme||'')===k?' ✓':''}</button>`).join(' ')}</p></div>
   <div class="card"><b>App</b><p class="mute">Gets the latest version. Your buttons and taps stay.</p><button data-act="refresh">Refresh</button></div>
+  <div class="card"><b>Backup</b><p class="mute">A backup is a file with your buttons, taps and notes. Anyone who has it can read them, so keep it somewhere private.</p><p><button data-act="backup">Save backup</button> <button data-act="restore">Restore</button></p></div>
   <div class="card"><b>Testing it?</b><p class="mute">${S.sample?'You are looking at made-up sample data.':'Start tapping, or load a made-up year to see a full peek and wrap.'}</p>
   <p><button data-act="sample">Load sample year</button></p></div>
   <div class="card"><b>Start over</b><p class="mute">Reset to zero clears every tap and note. Your buttons stay.</p><p><button data-act="zero">Reset to zero</button></p>
@@ -221,6 +223,8 @@ document.addEventListener('click',e=>{
   const d=el.dataset;
   if(d.tap){last={b:d.tap,t:Date.now(),x:''};S.taps.push(last);save();feel(true);render();document.querySelector(`[data-tap="${d.tap}"]`).classList.add('pop');toast(btn(d.tap));return}
   if(d.act==='refresh'){fetch('./',{cache:'reload'}).catch(()=>{}).finally(()=>location.reload());return}
+  if(d.act==='backup'){saveBackup();return}
+  if(d.act==='restore'){$('file').click();return}
   if(d.act==='save'){const [h,z]=$('ci').src.split(',');const f=new File([Uint8Array.from(atob(z),c=>c.charCodeAt(0))],'life-wrapped.png',{type:'image/png'});
     if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const l=document.createElement('a');l.href=$('ci').src;l.download=f.name;l.click()}return}
   if(d.idea!==undefined){const [n,e2,c]=IDEAS[d.idea];S.buttons.push({id:'i'+d.idea+'-'+Date.now(),n,e:e2,c,w:1})}
@@ -261,6 +265,31 @@ document.addEventListener('submit',e=>{
     save();view='home';render()}
 });
 darkQuery.addEventListener('change',paint);
+function saveBackup(){
+  const day=new Date().toLocaleDateString('en-CA'),f=new File([JSON.stringify({app:'lifewrapped',v:1,data:S})],`life-wrapped-backup-${day}.txt`,{type:'text/plain'});
+  const download=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000)};
+  if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')download()});else download();
+}
+// A backup is an outside file: copy only known fields, in safe forms, because some go straight into the page.
+function readBackup(text){
+  const j=JSON.parse(text),d=j.data;
+  if(j.app!=='lifewrapped'||!Array.isArray(d.buttons)||!Array.isArray(d.taps))throw 0;
+  const unesc=v=>v.replace(/&(amp|lt|gt|quot);/g,(m,k)=>({amp:'&',lt:'<',gt:'>',quot:'"'})[k]);
+  const ids=new Set(),out=fresh();
+  out.buttons=d.buttons.filter(b=>/^[\w-]+$/.test(b.id)&&!ids.has(b.id)&&ids.add(b.id)).map(b=>({id:String(b.id),n:String(b.n).slice(0,24),e:esc(unesc(String(b.e))),c:[0,1,2,3,4,5].includes(b.c)?b.c:0,w:b.w?1:0}));
+  out.taps=d.taps.filter(t=>ids.has(t.b)&&Number.isFinite(t.t)).map(t=>({b:String(t.b),t:t.t,x:String(t.x||'').slice(0,40)})).sort((a,b)=>a.t-b.t);
+  if(Object.hasOwn(THEMES,d.theme))out.theme=d.theme;
+  if(Object.hasOwn(MODES,d.mode))out.mode=d.mode;
+  out.quiet=!!d.quiet;out.sample=!!d.sample;return out;
+}
+document.addEventListener('change',async e=>{
+  if(e.target.id!=='file')return;
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let next;try{next=readBackup(await f.text())}catch(err){alert("That isn't a Life Wrapped backup. Nothing changed.");return}
+  const n=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
+  if(!confirm(`Restore this backup (${n(next.buttons.length,'button')}, ${n(next.taps.length,'tap')})? It replaces what's on this device now.`))return;
+  S=next;editing=null;page=0;sharing=false;last=null;hide();save();render();
+});
 function start(d){
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.buttons&&s.taps)S=s}catch(e){}
   S.buttons=S.buttons.filter(b=>!['Got better','Did something else'].includes(b.n)||count(b.id));

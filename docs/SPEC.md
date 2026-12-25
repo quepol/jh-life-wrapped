@@ -10,7 +10,7 @@ Home Screen web app, not a native widget. One tap on the icon opens the Tap scre
 
 ## Screens
 - Tap: only the button area, with the appearance icon. Six buttons a page with ‹ › arrows, "Add a button" last, undo back to zero, optional words after a tap.
-- Settings: sound and vibration, themes, refresh, sample year, Reset to zero (taps only) and Reset app (back to new).
+- Settings: sound and vibration, themes, refresh, sample year, Reset to zero (taps only) and Reset app (back to new). Save backup and Restore (a text file the user keeps; Restore replaces everything after a confirm).
 - Buttons: one starter (Took a risk), tap-to-add ideas, unlimited custom buttons. Each can be edited, hidden or deleted (deleting removes its taps, after a confirm).
 - Peek: tallies, gone quiet (45 days), latest notes.
 - Wrap: story cards; share any card as a 1080 x 1920 image.
@@ -19,7 +19,7 @@ Home Screen web app, not a native widget. One tap on the icon opens the Tap scre
 ## Limits
 - iPhones don't support vibration from web pages.
 - No push notifications without a server. In December, show a banner when the app opens.
-- Data lives on one device and can be lost. Backup is undecided.
+- Data lives on one device and can be lost unless the user saves a backup file.
 
 ## Next
 1. Test on real phones: install, offline, sound, sharing, data surviving a restart.
