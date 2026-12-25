@@ -9,8 +9,9 @@ Home Screen web app, not a native widget. One tap on the icon opens the Tap scre
 - Settings: theme, sound and vibration on or off.
 
 ## Screens
-- Tap: six buttons a page with ‹ › arrows, "Add a button" last, undo back to zero, optional words after a tap.
-- Buttons: one starter (Took a risk), tap-to-add ideas, unlimited custom buttons.
+- Tap: only the button area. Six buttons a page with ‹ › arrows, "Add a button" last, undo back to zero, optional words after a tap.
+- Settings: sound and vibration, themes, sample year and reset.
+- Buttons: one starter (Took a risk), tap-to-add ideas, unlimited custom buttons. Each can be edited, hidden or deleted (deleting removes its taps, after a confirm).
 - Peek: tallies, gone quiet (45 days), latest notes.
 - Wrap: story cards; share any card as a 1080 x 1920 image.
 - Themes: green and blue by default; Bubblegum, Primary Pop, Fall, Sunset.
@@ -23,8 +24,7 @@ Home Screen web app, not a native widget. One tap on the icon opens the Tap scre
 ## Next
 1. Test on real phones: install, offline, sound, sharing, data surviving a restart.
 2. December banner; Wrap counts January 1 to today.
-3. Move "Load sample year" and "Reset to zero" out of everyday view.
-4. Warn before sharing a card with custom button names.
+3. Warn before sharing a card with custom button names.
 
 ## Later
 Home Screen widget, photos and voice notes, goals, School Year Wrap.
