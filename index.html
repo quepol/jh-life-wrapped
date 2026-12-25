@@ -97,9 +97,15 @@ function sample(){
 function months(list){const a=Array(12).fill(0);list.forEach(t=>a[new Date(t.t).getMonth()]++);return a}
 function ranked(list){return S.buttons.map(b=>[b,count(b.id,list)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1])}
 
+// Shown in the first month of a new year, until the person opens or dismisses it.
+function wrapNotice(){
+  const y=wrapYear();
+  if(y===thisYear()||inYear(y).length<3||S.seenWrap===yearName(y))return '';
+  return `<div class="card" id="ready"><p><b>Your ${yearName(y)}${school()?' school year':''} Wrap is ready.</b></p><p class="mute">The counts below started fresh. Last year is all saved.</p><p><button class="main" data-act="openwrap">Open my Wrap</button> <button data-act="nowrap">Dismiss</button></p></div>`;
+}
 function home(){
   const mine=inYear(thisYear()),w=S.buttons.filter(b=>b.w),pages=Math.ceil((w.length+1)/6);page=Math.min(page,pages-1);
-  return `<div class="widget"><p class="row"><b class="grow">My year so far</b><span>${mine.length+(mine.length===1?' tap':' taps')}</span><button class="icon boxed" data-act="cycle" aria-label="Appearance: ${MODES[S.mode||'']}. Change">${ICON[S.mode||'system']}</button></p><div class="grid" style="min-height:196px;align-content:start">
+  return `${wrapNotice()}<div class="widget"><p class="row"><b class="grow">My year so far</b><span>${mine.length+(mine.length===1?' tap':' taps')}</span><button class="icon boxed" data-act="cycle" aria-label="Appearance: ${MODES[S.mode||'']}. Change">${ICON[S.mode||'system']}</button></p><div class="grid" style="min-height:196px;align-content:start">
   ${[...w.map(b=>`<button class="tap" style="background:${colour(b.c)};color:#12302f" data-tap="${b.id}"><b>${b.e}</b>${esc(b.n)}<i>${count(b.id)}</i></button>`),'<button class="tap" data-go="buttons"><b>＋</b>Add a button</button>'].slice(page*6,page*6+6).join('')}</div>
   ${pages>1?`<p class="row" style="margin:8px 0 0"><button data-act="prev" aria-label="Previous page" ${page?'':'disabled style="opacity:.35"'}>‹</button><span class="grow" style="text-align:center;font-size:13px">Page ${page+1} of ${pages}</span><button data-act="nextpage" aria-label="Next page" ${page<pages-1?'':'disabled style="opacity:.35"'}>›</button></p>`:''}
   <p style="margin:10px 0 0"><button data-act="undo" style="width:100%" ${mine.length?'':'disabled'}>${mine.length?'↩︎ Undo last: '+esc(btn(mine[mine.length-1].b).n):'Nothing to undo'}</button></p></div>`;
@@ -250,6 +256,7 @@ document.addEventListener('click',e=>{
   if(d.del){const b=btn(d.del),n=count(b.id,S.taps);
     if(!confirm(`Delete "${b.n}"${n?` and its ${n} tap${n===1?'':'s'} from all years`:''}? This can't be undone.${n?' To keep the taps, hide it instead.':''}`))return;
     S.buttons=S.buttons.filter(x=>x!==b);S.taps=S.taps.filter(t=>t.b!==b.id);editing=null;last=null;hide()}
+  if(d.act==='openwrap'||d.act==='nowrap'){S.seenWrap=yearName(wrapYear());if(d.act==='openwrap'){view='wrap';viewYear=null;slide=0;scrollTo(0,0)}}
   if(d.act==='prev')page--;
   if(d.act==='nextpage')page++;
   if(d.theme!==undefined)S.theme=d.theme;
