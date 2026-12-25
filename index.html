@@ -84,7 +84,9 @@ function settings(){
   <div class="card"><b>Themes</b><p>${Object.entries(THEMES).map(([k,v])=>`<button data-theme="${k}" aria-pressed="${(S.theme||'')===k}">${v[0]}${(S.theme||'')===k?' ✓':''}</button>`).join(' ')}</p></div>
   <div class="card"><b>App</b><p class="mute">Gets the latest version. Your buttons and taps stay.</p><button data-act="refresh">Refresh</button></div>
   <div class="card"><b>Testing it?</b><p class="mute">${S.sample?'You are looking at made-up sample data.':'Start tapping, or load a made-up year to see a full peek and wrap.'}</p>
-  <p class="mute">Reset removes the buttons you added and every tap. Your theme stays.</p><div class="row"><button data-act="sample">Load sample year</button><button data-act="reset">Reset to zero</button></div></div>`;
+  <p><button data-act="sample">Load sample year</button></p></div>
+  <div class="card"><b>Start over</b><p class="mute">Reset to zero clears every tap and note. Your buttons stay.</p><p><button data-act="zero">Reset to zero</button></p>
+  <p class="mute">Reset app deletes your buttons, taps and settings, like new. Neither can be undone.</p><p><button data-act="reset">Reset app</button></p></div>`;
 }
 const IDEAS=[['Spoke up','🎤',1],['Tried something new','🌱',2],['Finished it','🏁',3],['Helped someone','🤝',4],['Asked for help','🙋',5],['Kept going','💪',0]];
 function ideas(){
@@ -219,9 +221,13 @@ document.addEventListener('click',e=>{
   if(d.go){view=d.go;slide=0;hide();scrollTo(0,0)}
   if(d.w){const b=btn(d.w);b.w=b.w?0:1}
   if(d.act==='undo'&&S.taps.length){S.taps.pop();last=null;hide();feel(false)}
-  if(d.act==='sample'||d.act==='reset'){
-    if((d.act==='reset'?S.taps.length||S.buttons.length>1:!S.sample&&S.taps.length)&&!el.dataset.sure){el.dataset.sure=1;el.textContent=d.act==='reset'?'Tap again to reset':'Tap again to replace your taps';return}
-    const th=S.theme,q=S.quiet;d.act==='sample'?sample():S=fresh();S.theme=th;S.quiet=q;sharing=false;last=null;hide()}
+  if(d.act==='sample'){
+    if(!S.sample&&(S.taps.length||S.buttons.length>1)&&!confirm("Replace your buttons and taps with the sample year? This can't be undone."))return;
+    const {theme,quiet,mode}=S;sample();Object.assign(S,{theme,quiet,mode});sharing=false;last=null;hide()}
+  if(d.act==='zero'){if(!S.taps.length||!confirm("Clear every tap and note? Your buttons stay. This can't be undone."))return;
+    S.taps=[];S.sample=false;sharing=false;last=null;hide()}
+  if(d.act==='reset'){if(!confirm("Reset the app? This deletes your buttons, taps and settings. It can't be undone."))return;
+    S=fresh();editing=null;page=0;sharing=false;last=null;hide()}
   if(d.act==='next'){const n=slides().length;slide=slide<n-1?slide+1:0}
   if(d.act==='back')slide--;
   save();render();
