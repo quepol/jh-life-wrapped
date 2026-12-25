@@ -128,9 +128,9 @@ const ICON={edit:svg('M4 20l1-4L16 5l3 3L8 19zM14 7l3 3'),on:svg(EYE),off:svg(EY
   system:svg('M3 5h18v11H3zM9 20h6M12 16v4'),light:svg('M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19'),dark:svg('M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z')};
 const COLOURS=['Mint','Sky','Seafoam','Ice blue','Leaf','Teal'];
 function fields(b){
-  return `<label>Name<input id="nn" maxlength="24" placeholder="Spoke up in class" value="${b?esc(b.n):''}" required></label>
-  <div class="row"><label style="width:88px">Emoji<input id="ne" maxlength="4" placeholder="🎤" value="${b?b.e:''}"></label>
-  <label class="grow">Colour<select id="nc">${COLOURS.map((c,i)=>`<option value="${i}" ${b&&b.c===i?'selected':''}>${c}</option>`).join('')}</select></label></div>`;
+  return `<label><b>Name</b><input id="nn" maxlength="24" placeholder="Spoke up in class" value="${b?esc(b.n):''}" required></label>
+  <div class="row"><label style="width:88px"><b>Emoji</b><input id="ne" maxlength="4" placeholder="🎤" value="${b?b.e:''}"></label>
+  <label class="grow"><b>Colour</b><select id="nc">${COLOURS.map((c,i)=>`<option value="${i}" ${b&&b.c===i?'selected':''}>${c}</option>`).join('')}</select></label></div>`;
 }
 function row(b){
   if(b.id===editing)return `<form class="card" id="edit">${fields(b)}<p class="row" style="margin-top:12px"><button class="main grow">Save changes</button><button type="button" data-act="noedit">Cancel</button></p></form>`;
