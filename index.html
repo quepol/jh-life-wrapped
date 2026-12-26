@@ -135,7 +135,8 @@ function intro(){
   if(!S.intro)return '';
   const installed=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
   return `<div class="card" id="intro"><h2 style="margin-top:0">Welcome to Life Wrapped</h2>
-  <p><b>What it is</b><br>A private place to count the things you do, then look back on your year. No account. It stays on this device unless you share a card or save a backup.</p>
+  <p><b>What it is</b><br>Notice how far you've come. Tap when you try, finish or take a risk, and see your year add up. Just for you.</p>
+  <p>No account. It stays on this device unless you share a card or save a backup.</p>
   <p><b>How to use it</b><br>Tap a button when you've done the thing. Make your own under Buttons. Peek any time, and Wrap tells the story. Now and then, save a backup in Settings.</p>
   ${installed?'':homeSteps()}
   <p><button class="main" data-act="gotit">Got it</button></p></div>`;
