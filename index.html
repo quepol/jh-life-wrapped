@@ -30,6 +30,7 @@ input,select{font:inherit;color:inherit;background:var(--card);border:1px solid 
 [data-mode] svg{vertical-align:-4px}
 #ne,#nc{height:44px}#edit,#delpanel{scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom))}
 .careful{border:2px solid #d0453b}.careful button{border:2px solid #d0453b}
+.steps ol{margin:4px 0;padding-left:22px}.steps li{margin:8px 0}.steps svg{width:18px;height:18px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .bar{height:10px;border-radius:6px;background:var(--green);margin-top:4px}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
 nav button{border:0;flex:1;min-width:0;max-width:100px;font-size:12px;padding:6px 0}nav span{display:block;font-size:20px}nav button[aria-current=page]{background:var(--mint);font-weight:700}
@@ -111,13 +112,32 @@ function freshNotice(){
   return `<div class="card row" id="fresh" style="align-items:flex-start"><div class="grow"><p class="mute">The counts above started fresh. Last year is all saved.</p><p><button data-act="past">See ${yearName(y)} in Peek</button></p></div><button class="icon" data-act="nofresh" aria-label="Close">✕</button></div>`;
 }
 // Shown to a brand-new user until closed. Data saved before this existed has no "intro" flag.
+// Show only the steps for this kind of device; both if we can't tell. Nothing is sent anywhere.
+function homeSteps(){
+  const u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1,android=/Android/.test(u);
+  const key=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const share=key('M8 9H6v12h12V9h-2M12 15V3M8 7l4-4 4 4');
+  const list=(name,steps)=>`<p><b>${name}</b></p><ol>${steps.map(x=>'<li>'+x+'</li>').join('')}</ol>`;
+  return `<div class="steps"><h2>Put it on your Home Screen</h2><p>It then opens like any other app, with its own icon. <b>Do this before your first tap</b>, because taps made in the browser may not move over.</p>
+  ${android?'':list('On iPhone or iPad',[
+    'Open this page in <b>Safari</b>. If you got here from a message or another app, copy the link and paste it into Safari.',
+    `Tap the <b>Share</b> button ${share} (a square with an arrow pointing up). Don't see it? Tap <b>⋯</b> first, then <b>Share</b>.`,
+    'Scroll down the list and tap <b>Add to Home Screen</b>.',
+    'Tap <b>Add</b> in the top corner. If you see <b>Open as Web App</b>, leave it on.',
+    'Close Safari. Open <b>Life Wrapped</b> from its new icon.'])}
+  ${ios?'':list('On Android',[
+    'Open this page in <b>Chrome</b>.',
+    'Tap <b>⋮</b> (three dots) in the top corner.',
+    'Tap <b>Add to Home screen</b> or <b>Install app</b>, then <b>Install</b> or <b>Add</b>.',
+    'Open <b>Life Wrapped</b> from its new icon.'])}</div>`;
+}
 function intro(){
   if(!S.intro)return '';
   const installed=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
   return `<div class="card" id="intro"><h2 style="margin-top:0">Welcome to Life Wrapped</h2>
   <p><b>What it is</b><br>A private place to count the things you do, then look back on your year. No account. It stays on this device unless you share a card or save a backup.</p>
   <p><b>How to use it</b><br>Tap a button when you've done the thing. Make your own under Buttons. Peek any time, and Wrap tells the story. Now and then, save a backup in Settings.</p>
-  ${installed?'':`<p><b>Add it to your Home Screen</b><br>iPhone: in Safari, tap Share (it may be under ⋯), then Add to Home Screen. Do this before you start tapping, because taps made in Safari don't move over.<br>Android: in Chrome, tap ⋮, then Add to Home screen or Install app.</p>`}
+  ${installed?'':homeSteps()}
   <p><button class="main" data-act="gotit">Got it</button></p></div>`;
 }
 function home(){
